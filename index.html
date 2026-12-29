@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MI-ért vagy MI-értünk? – MTA fehér könyv a mesterséges intelligenciáról</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --piros:#E74550; --piros-s:#c8323d; --sotet:#454C5D; --sotet2:#2f3442; --szurke:#EDEDED;
+  --kek:#337AB7; --halvany:#FCECED; --rozsa:#ffb8c0; --ink:#262a33;
+  --serif:"Source Serif 4","Source Serif Pro",Georgia,serif;
+  --sans:"Source Sans 3","Source Sans Pro","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;font-family:var(--serif);color:var(--ink);background:#fff;font-size:18px;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--kek)}
+.ico{width:1.4em;height:1.4em;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- haladásjelző + fejléc ---------- */
+#prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--piros),var(--rozsa));z-index:60;box-shadow:0 0 8px var(--rozsa)}
+.hdr{position:fixed;top:0;left:0;right:0;height:58px;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:50;border-bottom:2px solid var(--piros);
+  transform:translateY(-100%);transition:transform .35s ease}
+.hdr.show{transform:none}
+.logo-hdr{height:26px;color:var(--piros)}
+.hdr-t{font-family:var(--sans);font-size:14px;letter-spacing:.06em;color:var(--sotet)}
+.hdr-t b{font-weight:700}
+
+/* ---------- címlap ---------- */
+.hero{position:relative;min-height:100vh;background:radial-gradient(ellipse at 30% 25%,#f0606a 0%,var(--piros) 40%,#b8303b 100%);
+  color:#fff;overflow:hidden;display:flex;flex-direction:column;justify-content:center;padding:90px 8vw 70px}
+#sparks{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero-in{position:relative;z-index:2;max-width:980px}
+.logo-wrap{display:inline-block;position:relative}
+.logo-hero{width:min(440px,70vw);height:auto;color:#fff;display:block;animation:glow 5s ease-in-out infinite}
+@keyframes glow{0%,100%{filter:drop-shadow(0 0 6px rgba(255,200,208,.55)) drop-shadow(0 0 22px rgba(255,170,180,.35))}
+  50%{filter:drop-shadow(0 0 12px rgba(255,220,226,.9)) drop-shadow(0 0 46px rgba(255,170,182,.7))}}
+.kicker{font-family:var(--sans);text-transform:uppercase;letter-spacing:.22em;font-size:14px;margin:46px 0 10px;opacity:.9}
+.hero h1{font-family:var(--sans);font-weight:700;font-size:clamp(40px,6.4vw,82px);line-height:1.02;margin:0 0 16px;letter-spacing:-.01em}
+.hero h1 .t2{display:block;font-weight:400;font-size:.36em;line-height:1.3;margin-top:16px;max-width:780px;letter-spacing:0}
+.alcim{margin-top:34px;max-width:780px;background:rgba(255,255,255,.96);color:var(--sotet);border-left:6px solid var(--sotet);
+  padding:18px 22px;font-size:16px;line-height:1.55;border-radius:2px;box-shadow:0 20px 50px rgba(80,0,10,.25)}
+.meta{font-family:var(--sans);margin-top:22px;font-size:14.5px;line-height:1.5;opacity:.95;max-width:780px}
+.badge{position:absolute;top:24px;right:28px;z-index:3;font-family:var(--sans);font-size:12px;letter-spacing:.15em;text-transform:uppercase;
+  border:1.5px solid rgba(255,255,255,.7);padding:5px 12px;border-radius:30px}
+.cue{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);z-index:3;color:#fff;opacity:.8;font-family:var(--sans);font-size:12px;
+  letter-spacing:.2em;text-transform:uppercase;text-decoration:none;text-align:center}
+.cue i{display:block;width:22px;height:36px;margin:8px auto 0;border:2px solid #fff;border-radius:12px;position:relative}
+.cue i:after{content:"";position:absolute;left:50%;top:7px;width:4px;height:7px;margin-left:-2px;border-radius:2px;background:#fff;animation:cue 1.8s infinite}
+@keyframes cue{0%{opacity:0;transform:translateY(0)}30%{opacity:1}100%{opacity:0;transform:translateY(12px)}}
+
+/* ---------- tartalomjegyzék (oldalsáv) ---------- */
+.toc{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:40;display:flex;flex-direction:column;gap:8px;opacity:0;transition:opacity .4s}
+.toc.show{opacity:1}
+.toc a{display:flex;align-items:center;justify-content:flex-end;gap:10px;text-decoration:none;font-family:var(--sans);color:var(--sotet)}
+.toc a b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;border:1.5px solid #c9ccd3;background:#fff;transition:.25s}
+.toc a span{font-size:13px;background:var(--sotet);color:#fff;padding:3px 9px;border-radius:3px;opacity:0;transform:translateX(6px);transition:.2s;white-space:nowrap;pointer-events:none}
+.toc a:hover span{opacity:1;transform:none}
+.toc a.on b{background:var(--piros);border-color:var(--piros);color:#fff;box-shadow:0 0 0 4px var(--halvany),0 0 14px var(--rozsa)}
+@media(max-width:1180px){.toc{display:none}}
+
+/* ---------- tartalom ---------- */
+main{max-width:820px;margin:0 auto;padding:40px 24px 30px}
+.chapter{padding-top:40px}
+.ch-h{display:flex;align-items:center;gap:16px;margin:30px 0 18px;border-bottom:2px solid var(--piros);padding-bottom:12px}
+.ch-h .ico{color:var(--piros);width:34px;height:34px}
+.ch-n{font-family:var(--sans);font-weight:700;color:#fff;background:var(--piros);min-width:42px;height:42px;border-radius:3px;display:grid;place-items:center;font-size:22px}
+.ch-h h2{font-family:var(--sans);color:var(--sotet);font-size:30px;line-height:1.2;margin:0}
+.ch-n{position:relative;overflow:visible;animation:chglow 4s ease-in-out infinite;text-shadow:0 0 6px rgba(255,235,240,.9)}
+@keyframes chglow{0%,100%{box-shadow:0 0 6px 1px rgba(255,170,182,.55),0 0 16px 2px rgba(231,69,80,.3)}50%{box-shadow:0 0 14px 4px rgba(255,190,200,.9),0 0 34px 8px rgba(231,69,80,.45)}}
+.chs{position:absolute;width:5px;height:5px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,#fff 0,#ffc0ca 45%,rgba(255,140,165,0) 75%);
+  animation:chs var(--t,2.2s) ease-out forwards}
+@keyframes chs{0%{opacity:0;transform:translate(0,0) scale(.6)}15%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+h3.sub{font-family:var(--sans);color:var(--piros);font-size:22px;margin:34px 0 8px}
+h3.sub span{color:var(--sotet);margin-right:6px}
+p{margin:0 0 14px;text-align:left;hyphens:auto}
+ul,ol{padding-left:1.3em;margin:0 0 16px}
+li{margin-bottom:8px}
+li::marker{color:var(--piros)}
+strong{color:#1d2028}
+.cite{font-family:var(--sans);font-size:.78em;text-decoration:none;color:var(--kek);background:#eaf2fa;padding:0 4px;border-radius:3px;white-space:nowrap;vertical-align:1px}
+.cite:hover{background:var(--kek);color:#fff}
+#tip{position:fixed;z-index:80;max-width:380px;background:var(--sotet2);color:#fff;font-family:var(--sans);font-size:13.5px;line-height:1.45;
+  padding:10px 13px;border-radius:5px;pointer-events:none;opacity:0;transform:translateY(4px);transition:opacity .15s,transform .15s;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+#tip.on{opacity:1;transform:none}
+
+.key{background:var(--halvany);border-left:6px solid var(--piros);padding:18px 22px 6px;margin:26px 0;border-radius:0 4px 4px 0}
+.key-t{font-family:var(--sans);font-weight:700;color:var(--piros);text-transform:uppercase;letter-spacing:.08em;font-size:14px;margin-bottom:8px}
+.quote{margin:28px 0;padding:22px 26px 16px 64px;background:var(--szurke);position:relative;border-radius:4px}
+.quote:before{content:"„";position:absolute;left:16px;top:-6px;font-size:84px;line-height:1;color:var(--piros);font-family:var(--serif)}
+.quote blockquote{margin:0;font-style:italic}
+.quote figcaption{font-family:var(--sans);font-size:14px;color:var(--sotet);text-align:right;margin-top:6px}
+.quote figcaption:before{content:"— "}
+
+/* összefoglaló */
+.summary h2{font-family:var(--sans);color:var(--sotet);font-size:30px;border-bottom:2px solid var(--piros);padding-bottom:12px}
+.msgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin:28px 0}
+.msg{position:relative;background:#fff;border:1px solid #e3e4e8;border-top:4px solid var(--piros);padding:20px 20px 16px;border-radius:4px;
+  box-shadow:0 2px 10px rgba(40,40,60,.05);transition:transform .25s,box-shadow .25s}
+.msg:hover{transform:translateY(-4px);box-shadow:0 14px 30px rgba(231,69,80,.16)}
+.msg .ico{color:var(--piros);width:38px;height:38px}
+.msg-n{position:absolute;top:10px;right:14px;font-family:var(--sans);font-weight:700;font-size:44px;color:var(--halvany);line-height:1}
+.msg h3{font-family:var(--sans);font-size:18.5px;line-height:1.3;margin:10px 0 8px;color:var(--sotet)}
+.msg p{font-size:15.5px;line-height:1.55;margin:0}
+.msgs{grid-template-columns:repeat(6,1fr)}.msg{grid-column:span 2}.msg:nth-child(4),.msg:nth-child(5){grid-column:span 3}
+@media(max-width:760px){.msgs{grid-template-columns:1fr}.msg,.msg:nth-child(4),.msg:nth-child(5){grid-column:auto}}
+/*x*/.expcurve{width:100%;max-width:420px;height:auto;margin-top:10px;overflow:visible}
+/*x*/.expcurve path{fill:none;stroke-width:3;stroke-linecap:round}
+/*x*/.expcurve .lin{stroke:#b9bdc7;stroke-dasharray:6 6}
+/*x*/.expcurve .exp{stroke:var(--piros);stroke-dasharray:400;stroke-dashoffset:400;transition:stroke-dashoffset 2.2s ease .3s;filter:drop-shadow(0 0 4px var(--rozsa))}
+.in /*x*/.expcurve .exp{stroke-dashoffset:0}
+/*x*/.expcurve .lbl{font-family:var(--sans);font-size:12px;fill:#8a8f9b}
+/*x*/.expcurve .lbl.e{fill:var(--piros);font-weight:700}
+
+/* statisztikák */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:24px 0}
+.stat{background:var(--sotet);color:#fff;padding:16px 18px;border-radius:4px;font-family:var(--sans)}
+.stat .num{display:block;font-size:30px;font-weight:700;color:var(--rozsa);line-height:1.15}
+.stat small{display:block;font-size:13.5px;line-height:1.35;opacity:.9;margin-top:4px}
+
+/* kontextusablak */
+.ctx{margin:24px 0;background:var(--sotet2);color:#fff;border-radius:6px;padding:18px 20px;font-family:var(--sans)}
+.ctx-h{font-size:14.5px;margin-bottom:12px}
+.ctx-row{display:grid;grid-template-columns:48px 1fr 210px;align-items:center;gap:12px;padding:8px 0;border-top:1px solid rgba(255,255,255,.1)}
+.ctx-y{font-weight:700;color:var(--rozsa)}
+.ctx-row small{font-size:13.5px;opacity:.9;line-height:1.35}
+.ctx-vis{display:flex;flex-wrap:wrap;gap:3px;align-items:flex-end;min-height:30px}
+.ctx-vis .page{width:16px;height:22px;background:#fff;border-radius:1px;opacity:.9}
+.ctx-vis.shelf i{width:7px;height:28px;border-radius:1px;background:var(--rozsa);opacity:0;transform:scaleY(.2);transform-origin:bottom;transition:opacity .3s,transform .3s}
+.ctx-vis.shelf i:nth-child(3n){height:24px;background:#ffd6dc}.ctx-vis.shelf i:nth-child(5n){height:30px;background:var(--piros)}
+.ctx-vis.shelf i.v{opacity:1;transform:none}
+@media(max-width:640px){.ctx-row{grid-template-columns:44px 1fr}.ctx-row small{grid-column:2}}
+.local{display:flex;gap:14px;align-items:center;margin:14px 0 24px;border:1px solid #e1e3e8;border-left:6px solid var(--sotet);border-radius:4px;padding:14px 18px;font-family:var(--sans)}
+.local .ico{width:36px;height:36px;color:var(--piros)}
+.local b{display:block;color:var(--sotet);font-size:16px}.local small{display:block;font-size:14px;color:#5b606c;line-height:1.4}
+/* bírálati folyamat */
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin:24px 0;font-family:var(--sans)}
+.fl{position:relative;text-align:center;padding:14px 10px 12px;background:var(--szurke);border-right:3px solid #fff}
+.fl:after{content:"";position:absolute;right:-14px;top:50%;margin-top:-12px;border:12px solid transparent;border-left-color:var(--szurke);z-index:2}
+.fl:last-child:after{display:none}.fl:last-child{border-right:none}
+.fl .ico{width:30px;height:30px;color:var(--piros)}
+.fl b{display:block;font-size:22px;color:var(--sotet);line-height:1.2;margin-top:4px}
+.fl small{display:block;font-size:13px;line-height:1.3;color:#5b606c;margin-top:3px}
+.fl.hum{background:var(--sotet)}.fl.hum:after{border-left-color:var(--sotet)}.fl.hum b,.fl.hum small{color:#fff}.fl.hum .ico{color:var(--rozsa)}
+.fl{opacity:0;transform:translateY(10px);transition:opacity .5s,transform .5s}
+.in .fl{opacity:1;transform:none}.in .fl:nth-child(2){transition-delay:.25s}.in .fl:nth-child(3){transition-delay:.5s}.in .fl:nth-child(4){transition-delay:.75s}
+@media(max-width:640px){.flow{grid-template-columns:1fr 1fr}.fl:after{display:none}}
+/* korszakok */
+.eras{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:26px 0;font-family:var(--sans);position:relative}
+.era{position:relative;padding:18px 16px 14px;background:var(--szurke);border-right:3px solid #fff;transition:.3s;cursor:default;outline:none}
+.era:after{content:"";position:absolute;right:-14px;top:50%;margin-top:-12px;border:12px solid transparent;border-left-color:var(--szurke);z-index:2;transition:.3s}
+.era:last-child:after{display:none}
+.era b{display:block;font-size:18px;color:var(--sotet)}
+.era small{display:block;font-size:13.5px;line-height:1.35;color:#5b606c;margin-top:4px}
+.era-y{font-size:12px;letter-spacing:.1em;color:var(--piros);font-weight:700}
+.era:hover,.era:focus{background:var(--halvany)}.era:hover:after,.era:focus:after{border-left-color:var(--halvany)}
+.era.now{background:var(--piros)}.era.now b,.era.now small,.era.now .era-y{color:#fff}
+.era.now{animation:pulse 3s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(231,69,80,0)}50%{box-shadow:0 0 24px 2px rgba(255,170,182,.8)}}
+@media(max-width:640px){.eras{grid-template-columns:1fr}.era:after{display:none}}
+
+/* 180 futtatás */
+.runs{margin:24px 0;background:var(--sotet2);color:#fff;padding:18px 20px;border-radius:4px;font-family:var(--sans)}
+.runs-h{font-size:14.5px;margin-bottom:12px}.runs-h .hint{opacity:.6}
+.runs-grid{display:grid;grid-template-columns:repeat(30,1fr);gap:5px}
+.runs-grid i{aspect-ratio:1;border-radius:50%;background:#5a6072;transform:scale(.3);opacity:0;transition:transform .35s,opacity .35s,background .35s,box-shadow .35s}
+.runs-grid i.v{transform:scale(1);opacity:1}
+.runs-grid i.ok.v{background:var(--rozsa);box-shadow:0 0 8px var(--rozsa)}
+.runs-grid i:hover{transform:scale(1.6)}
+.runs-sum{margin-top:10px;font-size:14px}.runs-sum b{color:var(--rozsa)}
+
+/* autonómia-létra */
+.ladder{margin:26px 0;border:1px solid #e1e3e8;border-radius:6px;padding:18px 20px;font-family:var(--sans);background:#fbfbfc}
+.ladder-h{font-size:15px;margin-bottom:12px}
+.ladder input{width:100%;accent-color:var(--piros)}
+.ladder-steps{display:grid;grid-template-columns:repeat(5,1fr);font-size:12px;color:#6b7080;text-align:center;margin:2px 0 14px}
+.ladder-steps span.on{color:var(--piros);font-weight:700}
+.ladder-bars>div{display:grid;grid-template-columns:170px 1fr;align-items:center;gap:10px;margin:6px 0;font-size:14px}
+.bar{height:14px;background:#e6e7eb;border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:10%;background:var(--sotet);border-radius:8px;transition:width .5s}
+.bar.ev i{background:linear-gradient(90deg,var(--piros),var(--rozsa));box-shadow:0 0 10px var(--rozsa)}
+.ladder-gate{display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.gate{font-size:14px;padding:5px 12px;border-radius:20px;background:#e4f3e8;color:#2a7a43;transition:.3s}
+.gate.warn{background:#fff3dc;color:#9a6400}.gate.stop{background:var(--halvany);color:var(--piros-s)}
+.btn-red{width:54px;height:54px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff7a83,var(--piros) 60%,#a4222c);color:#fff;
+  font-weight:700;font-size:12px;display:grid;place-items:center;box-shadow:0 4px 0 #8e1d26,0 0 18px rgba(231,69,80,.5);letter-spacing:.05em}
+
+/* K+F oszlopok */
+.rd{margin:24px 0;font-family:var(--sans);border:1px solid #e1e3e8;border-radius:6px;padding:18px 20px}
+.rd-h{font-size:15px}
+.rd-bars{display:flex;align-items:flex-end;gap:32px;height:190px;margin-top:14px;padding-left:10px;border-bottom:2px solid var(--sotet)}
+.rd-col{flex:1;max-width:110px;display:flex;flex-direction:column;justify-content:flex-end;height:100%;text-align:center}
+.rd-col small{position:relative;top:26px;font-size:13px;color:var(--sotet)}
+.rd-bar{height:0;background:var(--sotet);border-radius:4px 4px 0 0;position:relative;transition:height 1.4s cubic-bezier(.2,.8,.2,1)}
+.rd-bar.hi{background:var(--piros);box-shadow:0 0 20px var(--rozsa)}
+.rd-bar span{position:absolute;top:-24px;left:0;right:0;font-weight:700;color:var(--sotet)}
+.in .rd-bar{height:var(--h)}
+.rd{padding-bottom:36px}
+
+/* ajánlások */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0;font-family:var(--sans)}
+.filters button{border:1.5px solid var(--sotet);background:#fff;color:var(--sotet);padding:6px 14px;border-radius:20px;font:inherit;font-size:14px;cursor:pointer;transition:.2s}
+.filters button.on{background:var(--piros);border-color:var(--piros);color:#fff;box-shadow:0 0 12px var(--rozsa)}
+.gantt{font-family:var(--sans);font-size:13.5px;margin:12px 0 28px;border:1px solid #e1e3e8;border-radius:6px;padding:12px 16px}
+.g-row{display:grid;grid-template-columns:minmax(200px,44%) 1fr;align-items:center;gap:10px;padding:3px 0;transition:opacity .3s}
+.g-row.dim{opacity:.18}
+.g-lbl{color:var(--sotet);text-decoration:none;line-height:1.25}
+.g-lbl b{color:var(--piros);margin-right:4px}
+a.g-lbl:hover{color:var(--piros)}
+.g-track{position:relative;height:16px;background:repeating-linear-gradient(90deg,#f1f2f4 0 calc(25% - 1px),#dcdee3 calc(25% - 1px) 25%)}
+.g-years{display:grid;grid-template-columns:repeat(4,1fr);background:none;height:auto;font-weight:700;color:var(--sotet)}
+.g-bar{position:absolute;top:2px;bottom:2px;left:var(--l);width:0;background:var(--piros);border-radius:6px;transition:width 1s cubic-bezier(.2,.8,.2,1) var(--d)}
+.in .g-bar{width:var(--w)}
+.g-bar.open{background:linear-gradient(90deg,var(--piros) 70%,rgba(231,69,80,0))}
+.g-head{border-bottom:1px solid #e1e3e8;margin-bottom:4px}
+.recgroup{font-family:var(--sans);color:var(--piros);font-size:20px;margin:26px 0 10px}
+.rec{border:1px solid #e1e3e8;border-left:6px solid var(--piros);border-radius:4px;margin:10px 0;background:#fff;transition:box-shadow .25s,opacity .3s}
+.rec.hide{display:none}
+.rec:hover{box-shadow:0 8px 24px rgba(231,69,80,.13)}
+.rec-h{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer;font-family:var(--sans)}
+.rec-h:focus-visible{outline:2px solid var(--kek)}
+.rec-n{min-width:32px;height:32px;border-radius:50%;background:var(--piros);color:#fff;display:grid;place-items:center;font-weight:700}
+.rec-h .ico{color:var(--sotet)}
+.rec-t{flex:1;font-weight:600;color:var(--sotet);font-size:17px;line-height:1.3}
+.rec-when{font-size:13px;color:#6b7080;white-space:nowrap}
+.chev{width:10px;height:10px;border-right:2px solid var(--sotet);border-bottom:2px solid var(--sotet);transform:rotate(45deg);transition:.25s;margin:0 4px 4px}
+.rec.open .chev{transform:rotate(-135deg);margin-bottom:-4px}
+.rec-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.rec-b>*{overflow:hidden}
+.rec.open .rec-b{grid-template-rows:1fr}
+.rec-b{padding:0 18px 0 60px}
+.rec-b p{margin:0}
+.rec.open .rec-b{padding-bottom:14px}
+.rec-b dl{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-family:var(--sans);font-size:14.5px;margin:10px 0 0;min-height:0}
+.rec-b dt{color:var(--piros);font-weight:600}.rec-b dd{margin:0}
+.toggle-all{font-family:var(--sans);font-size:14px;background:none;border:none;color:var(--kek);cursor:pointer;padding:0}
+
+/* zárszó idézetek */
+.carousel{position:relative;margin:30px 0;background:var(--sotet);color:#fff;border-radius:6px;padding:28px 30px 20px;min-height:200px;overflow:hidden}
+.carousel h4{font-family:var(--sans);margin:0 0 6px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--rozsa)}
+.carousel .q{position:absolute;left:30px;right:30px;top:58px;opacity:0;transform:translateX(30px);transition:opacity .6s,transform .6s;margin:0}
+.carousel .q.on{opacity:1;transform:none;position:relative;left:0;right:0;top:0}
+.carousel blockquote{margin:0;font-size:22px;line-height:1.4;font-style:italic}
+.carousel figcaption{font-family:var(--sans);margin-top:10px;color:var(--rozsa)}
+.cdots{display:flex;gap:8px;margin-top:18px}
+.cdots button{width:10px;height:10px;border-radius:50%;border:none;background:#7d8393;cursor:pointer;padding:0}
+.cdots button.on{background:var(--rozsa);box-shadow:0 0 8px var(--rozsa)}
+
+/* kiemelt források */
+.featured{background:linear-gradient(180deg,#fff,var(--halvany));padding:60px 24px 40px;margin-top:40px;position:relative;overflow:hidden}
+.featured h2{font-family:var(--sans);text-align:center;color:var(--sotet);font-size:28px;margin:0 0 6px}
+.featured .sub-t{text-align:center;font-family:var(--sans);color:#6b7080;margin-bottom:28px}
+.fgrid{max-width:900px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+@media(max-width:760px){.fgrid{grid-template-columns:1fr;max-width:380px}}
+.fcard{background:#fff;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px rgba(69,76,93,.12);display:flex;flex-direction:column;transition:transform .3s,box-shadow .3s;text-decoration:none;color:inherit}
+.fcard:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(231,69,80,.25)}
+.fcard .top{height:110px;display:grid;place-items:center;position:relative;color:#fff}
+.fcard .top .ico{width:44px;height:44px}
+.fcard .tag{position:absolute;top:12px;left:12px;font-family:var(--sans);font-weight:700;background:rgba(255,255,255,.92);color:var(--piros);padding:2px 9px;border-radius:3px;font-size:14px}
+.f1 .top{background:linear-gradient(135deg,var(--piros),#b8303b)}
+.f2 .top{background:linear-gradient(135deg,var(--sotet2),var(--sotet))}
+.f3 .top{background:linear-gradient(135deg,#1f4f99,var(--kek))}
+.f3 .top .ico path{stroke-width:3.2}
+.fcard .bd{padding:14px 16px 16px;flex:1;display:flex;flex-direction:column}
+.fcard h3{font-family:var(--sans);margin:0 0 6px;font-size:16.5px;color:var(--sotet);line-height:1.3}
+.fcard p{font-size:14px;line-height:1.5;color:#4a4f5c;flex:1}
+.fcard .go{font-family:var(--sans);color:var(--piros);font-weight:600;display:flex;align-items:center;gap:6px;font-size:15px}
+.yt{position:relative;width:100%;height:100%;cursor:pointer;border:none;background:none;color:#fff;display:grid;place-items:center}
+.yt .pbtn{width:58px;height:58px;border-radius:50%;background:var(--piros);display:grid;place-items:center;box-shadow:0 0 0 8px rgba(231,69,80,.3),0 0 30px var(--rozsa);transition:transform .25s}
+.yt:hover .pbtn{transform:scale(1.1)}
+.yt .pbtn .ico{width:30px;height:30px;fill:#fff;stroke:none;margin-left:4px}
+.f2 .top iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.f2.playing .top{height:auto;aspect-ratio:16/9}
+
+/* hivatkozások, melléklet */
+.refs{max-width:820px;margin:0 auto;padding:30px 24px}
+.refs h2,.app h2{font-family:var(--sans);color:var(--sotet);font-size:24px;border-bottom:2px solid var(--piros);padding-bottom:8px}
+.refs ol{list-style:none;padding:0;font-size:15px;line-height:1.5}
+.refs li{padding:6px 8px;border-radius:4px;transition:background .6s;word-break:break-word}
+.refs li.flash{background:var(--halvany)}
+.refs .rn{font-family:var(--sans);font-weight:700;color:var(--piros);margin-right:4px}
+.app{max-width:820px;margin:0 auto;padding:10px 24px 40px}
+.prog-t{width:100%;border-collapse:collapse;font-size:15.5px;font-family:var(--sans)}
+.prog-t td,.prog-t th{padding:9px 8px;border-bottom:1px solid #e3e4e8;text-align:left;vertical-align:top}
+.prog-t th{color:var(--piros)}
+.prog-t td:first-child{width:38%;font-weight:600;color:var(--sotet)}
+.prog-t tr:hover td{background:#fafafa}
+footer{position:relative;overflow:hidden;background:var(--sotet2);color:#cfd2da;font-family:var(--sans);font-size:14px;padding:110px 8vw 40px}
+#sparks2{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.ft-in{position:relative;z-index:2;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between}
+.logo-foot{height:52px;width:auto;color:#fff;animation:glow 5s ease-in-out infinite}
+
+/* megjelenés görgetéskor */
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s ease var(--d,0ms),transform .7s ease var(--d,0ms)}
+.reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;transition:none}.logo-hero,.logo-foot,.era.now,.ch-n{animation:none}
+  /*x*/.expcurve .exp{stroke-dashoffset:0}.rd-bar{height:var(--h)}.g-bar{width:var(--w)}html{scroll-behavior:auto}
+}
+@media print{.hdr,.toc,#prog,.cue,#sparks,#sparks2{display:none}.hero{min-height:auto;color:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.reveal{opacity:1;transform:none}.rec-b{grid-template-rows:1fr;padding-bottom:12px}}
+</style>
+</head>
+<body>
+<div id="prog"></div>
+<header class="hdr" id="hdr"><svg class="logo-hdr" viewBox="0 0 263 51" role="img" aria-label="Magyar Tudományos Akadémia" fill="currentColor"><path d="M56.2827 3.35492V2.02033H41.849L32.8973 34.3843L23.5987 2.02033H9.16497V3.35492C11.4549 3.35492 12.7734 3.35492 13.6061 3.68857V40.7237C13.6061 47.1965 12.1489 48.9982 6.875 48.9982V50.3328H21.7251V48.9982C16.4512 48.9982 14.994 47.1965 14.994 40.7237V5.15663C15.2715 5.7572 15.4797 6.62469 15.8267 7.7591L28.3174 51.0001H29.6359L42.3348 5.49028V44.594C42.3348 48.9982 42.3348 48.9982 36.367 48.9982V50.3328H56.2827V48.9982C50.8701 48.9982 50.8701 48.9982 50.8701 44.594V7.7591C50.8701 3.35492 50.8701 3.35492 56.2827 3.35492Z" />
+<path d="M63.9772 50.3328H91.9425V48.9982C82.2275 48.9982 82.2275 48.9982 82.2275 44.594V7.7591C82.2275 3.35492 82.2275 3.35492 85.6278 3.35492C90.9016 3.35492 95.6898 11.496 95.6898 23.3739H96.9388V2.02033H58.9115V23.3739H60.23C60.23 11.496 65.0181 3.35492 70.292 3.35492C73.6922 3.35492 73.6922 3.35492 73.6922 7.7591V44.594C73.6922 48.9982 73.6922 48.9982 63.9772 48.9982V50.3328Z" />
+<path d="M127.539 44.4605L112.758 1.35303H111.37L97.0057 43.86C95.7566 47.5968 93.7443 48.9982 89.997 48.9982V50.3328H104.431V48.9982C98.9487 48.9982 97.2139 47.6636 98.3936 44.1269L100.614 37.3872H115.95L117.893 43.2594C119.42 47.9305 118.379 48.9982 112.758 48.9982V50.3328H134.478V48.9982C129.065 48.9314 129.065 48.9314 127.539 44.4605ZM101.1 36.0526L108.317 14.3654L115.534 36.0526H101.1Z" />
+<path d="M145.139 15H143.532V2.89201H145.139L149.309 13.0741L153.479 2.89201H155.121V15H153.513V10.2104C153.513 7.94957 153.53 7.12897 153.613 6.27488L150.08 15H148.539L145.022 6.30837C145.106 6.89451 145.139 8.13378 145.139 9.82522V15ZM158.107 15H156.399L160.82 2.89201H162.646L167.084 15H165.359L164.27 11.9856H159.179L158.107 15ZM161.524 5.50452L159.682 10.5621H163.785L161.926 5.50452C161.842 5.27007 161.758 4.98537 161.725 4.80115C161.691 4.96862 161.608 5.25332 161.524 5.50452ZM173.01 4.23176C170.398 4.23176 168.823 6.15765 168.823 9.02137C168.823 11.9521 170.532 13.6435 173.027 13.6435C175.087 13.6435 176.745 12.5885 176.745 10.1434V9.79172H172.692V8.33474H178.285V15.0167H176.912L176.795 13.3756C176.142 14.4306 174.668 15.201 172.893 15.201C169.46 15.201 167.099 12.7224 167.099 8.98787C167.099 5.30356 169.477 2.69105 173.044 2.69105C175.69 2.69105 177.75 4.21501 178.151 6.54283H176.41C175.958 5.00212 174.618 4.23176 173.01 4.23176ZM182.499 10.0764L178.396 2.89201H180.238L182.934 7.73186C183.102 8.01655 183.202 8.25101 183.336 8.53571C183.487 8.23426 183.52 8.13378 183.738 7.73186L186.417 2.89201H188.209L184.14 10.0764V15H182.499V10.0764ZM188.748 15H187.04L191.461 2.89201H193.287L197.725 15H196L194.911 11.9856H189.82L188.748 15ZM192.165 5.50452L190.322 10.5621H194.425L192.567 5.50452C192.483 5.27007 192.399 4.98537 192.366 4.80115C192.332 4.96862 192.248 5.25332 192.165 5.50452ZM200.64 15H198.999V2.89201H203.571C206.167 2.89201 207.708 4.26525 207.708 6.52608C207.708 8.20077 206.87 9.40654 205.363 9.8922L207.825 15H205.999L203.739 10.2104H200.64V15ZM200.64 4.36574V8.75342H203.588C205.112 8.75342 205.983 7.93282 205.983 6.54283C205.983 5.13609 205.078 4.36574 203.571 4.36574H200.64ZM142.359 22.3992V20.892H151.286V22.3992H147.651V33H146.01V22.3992H142.359ZM152.517 28.6961V20.892H154.158V28.5956C154.158 30.5382 155.23 31.61 157.156 31.61C159.065 31.61 160.12 30.5215 160.12 28.5956V20.892H161.778V28.6961C161.778 31.476 160.003 33.201 157.156 33.201C154.292 33.201 152.517 31.4928 152.517 28.6961ZM168.174 33H164.172V20.892H168.107C171.724 20.892 174.169 23.3371 174.169 26.9544C174.169 30.555 171.758 33 168.174 33ZM167.99 22.3992H165.813V31.476H168.057C170.753 31.476 172.461 29.7344 172.461 26.9544C172.461 24.1409 170.753 22.3992 167.99 22.3992ZM186.842 26.9376C186.842 30.6219 184.43 33.201 180.997 33.201C177.58 33.201 175.202 30.6219 175.202 26.9376C175.202 23.2701 177.597 20.6743 181.014 20.6743C184.447 20.6743 186.842 23.2533 186.842 26.9376ZM185.117 26.9376C185.117 24.1242 183.475 22.2653 181.014 22.2653C178.552 22.2653 176.927 24.1242 176.927 26.9376C176.927 29.7511 178.552 31.6268 181.014 31.6268C183.475 31.6268 185.117 29.7344 185.117 26.9376ZM190.213 33H188.606V20.892H190.213L194.383 31.0741L198.553 20.892H200.195V33H198.587V28.2104C198.587 25.9496 198.604 25.129 198.687 24.2749L195.154 33H193.613L190.096 24.3084C190.18 24.8945 190.213 26.1338 190.213 27.8252V33ZM208.892 17.7771L207.452 20.0044H206.229L207.368 17.7771H208.892ZM203.181 33H201.473L205.894 20.892H207.72L212.158 33H210.433L209.344 29.9856H204.253L203.181 33ZM206.598 23.5045L204.756 28.5621H208.859L207 23.5045C206.916 23.2701 206.832 22.9854 206.799 22.8012C206.765 22.9686 206.681 23.2533 206.598 23.5045ZM215.073 33H213.432V20.892H215.073L221.27 30.2535V20.892H222.911V33H221.27L215.073 23.6385V33ZM228.26 28.0764L224.157 20.892H225.999L228.695 25.7319C228.862 26.0166 228.963 26.251 229.097 26.5357C229.248 26.2343 229.281 26.1338 229.499 25.7319L232.178 20.892H233.97L229.901 28.0764V33H228.26V28.0764ZM245.269 26.9376C245.269 30.6219 242.858 33.201 239.424 33.201C236.008 33.201 233.63 30.6219 233.63 26.9376C233.63 23.2701 236.025 20.6743 239.441 20.6743C242.874 20.6743 245.269 23.2533 245.269 26.9376ZM243.544 26.9376C243.544 24.1242 241.903 22.2653 239.441 22.2653C236.979 22.2653 235.355 24.1242 235.355 26.9376C235.355 29.7511 236.979 31.6268 239.441 31.6268C241.903 31.6268 243.544 29.7344 243.544 26.9376ZM246.33 24.1577C246.33 22.081 248.005 20.6743 250.5 20.6743C252.811 20.6743 254.301 21.9638 254.435 24.0572H252.777C252.694 22.8514 251.84 22.148 250.483 22.148C248.959 22.148 247.971 22.9184 247.971 24.1074C247.971 25.0787 248.524 25.6649 249.663 25.9328L251.655 26.4017C253.632 26.8539 254.636 27.9257 254.636 29.6339C254.636 31.811 252.945 33.201 250.366 33.201C247.904 33.201 246.263 31.9115 246.162 29.8348H247.837C247.871 30.9904 248.842 31.7272 250.366 31.7272C251.974 31.7272 252.995 30.9736 252.995 29.7679C252.995 28.8133 252.476 28.2104 251.32 27.9424L249.328 27.4903C247.351 27.0381 246.33 25.8993 246.33 24.1577ZM144.034 51H142.326L146.747 38.892H148.573L153.01 51H151.286L150.197 47.9856H145.106L144.034 51ZM147.451 41.5045L145.608 46.5621H149.711L147.852 41.5045C147.769 41.2701 147.685 40.9854 147.651 40.8012C147.618 40.9686 147.534 41.2533 147.451 41.5045ZM155.926 38.892V45.7582L161.319 38.892H163.278L159.225 44.0333L163.345 51H161.436L158.137 45.4233L155.926 48.22V51H154.285V38.892H155.926ZM165.214 51H163.506L167.927 38.892H169.752L174.19 51H172.465L171.377 47.9856H166.286L165.214 51ZM168.63 41.5045L166.788 46.5621H170.891L169.032 41.5045C168.948 41.2701 168.865 40.9854 168.831 40.8012C168.798 40.9686 168.714 41.2533 168.63 41.5045ZM179.467 51H175.465V38.892H179.4C183.017 38.892 185.463 41.3371 185.463 44.9544C185.463 48.555 183.051 51 179.467 51ZM179.283 40.3992H177.106V49.476H179.35C182.046 49.476 183.754 47.7344 183.754 44.9544C183.754 42.1409 182.046 40.3992 179.283 40.3992ZM192.926 35.7771L191.469 38.0044H190.263L191.386 35.7771H192.926ZM194.601 51H187.216V38.892H194.601V40.3992H188.857V44.184H194.032V45.641H188.857V49.476H194.601V51ZM198.252 51H196.644V38.892H198.252L202.422 49.0741L206.592 38.892H208.233V51H206.625V46.2104C206.625 43.9496 206.642 43.129 206.726 42.2749L203.192 51H201.651L198.135 42.3084C198.218 42.8945 198.252 44.1338 198.252 45.8252V51ZM212.359 38.892V51H210.717V38.892H212.359ZM215.35 51H213.641L218.063 38.892H219.888L224.326 51H222.601L221.512 47.9856H216.421L215.35 51ZM218.766 41.5045L216.924 46.5621H221.027L219.168 41.5045C219.084 41.2701 219 40.9854 218.967 40.8012C218.933 40.9686 218.85 41.2533 218.766 41.5045Z" /></svg><span class="hdr-t"><b>MTA FEHÉR KÖNYV</b> | Mesterséges intelligencia</span></header>
+<nav class="toc" id="toc" aria-label="Fejezetek"><a href="#osszefoglalo" data-sec="osszefoglalo"><b>★</b><span>Vezetői összefoglaló</span></a><a href="#f1" data-sec="f1"><b>1</b><span>Bevezetés</span></a><a href="#f2" data-sec="f2"><b>2</b><span>Hol tart ma a mesterséges intelligencia?</span></a><a href="#f3" data-sec="f3"><b>3</b><span>MI a tudományban</span></a><a href="#f4" data-sec="f4"><b>4</b><span>Tanulságok az alkalmazásokból</span></a><a href="#f5" data-sec="f5"><b>5</b><span>Szakpolitikai környezet</span></a><a href="#f6" data-sec="f6"><b>6</b><span>Oktatás és MI-műveltség</span></a><a href="#f7" data-sec="f7"><b>7</b><span>Ajánlások</span></a><a href="#f8" data-sec="f8"><b>8</b><span>Zárszó</span></a><a href="#forrasok" data-sec="forrasok"><b>§</b><span>Források</span></a></nav>
+<div id="tip" role="tooltip"></div>
+
+<section class="hero" id="top">
+  <canvas id="sparks"></canvas>
+  <span class="badge">Tervezet v0.6</span>
+  <div class="hero-in">
+    <div class="logo-wrap" id="logoWrap"><svg class="logo-hero" viewBox="0 0 263 51" role="img" aria-label="Magyar Tudományos Akadémia" fill="currentColor"><path d="M56.2827 3.35492V2.02033H41.849L32.8973 34.3843L23.5987 2.02033H9.16497V3.35492C11.4549 3.35492 12.7734 3.35492 13.6061 3.68857V40.7237C13.6061 47.1965 12.1489 48.9982 6.875 48.9982V50.3328H21.7251V48.9982C16.4512 48.9982 14.994 47.1965 14.994 40.7237V5.15663C15.2715 5.7572 15.4797 6.62469 15.8267 7.7591L28.3174 51.0001H29.6359L42.3348 5.49028V44.594C42.3348 48.9982 42.3348 48.9982 36.367 48.9982V50.3328H56.2827V48.9982C50.8701 48.9982 50.8701 48.9982 50.8701 44.594V7.7591C50.8701 3.35492 50.8701 3.35492 56.2827 3.35492Z" />
+<path d="M63.9772 50.3328H91.9425V48.9982C82.2275 48.9982 82.2275 48.9982 82.2275 44.594V7.7591C82.2275 3.35492 82.2275 3.35492 85.6278 3.35492C90.9016 3.35492 95.6898 11.496 95.6898 23.3739H96.9388V2.02033H58.9115V23.3739H60.23C60.23 11.496 65.0181 3.35492 70.292 3.35492C73.6922 3.35492 73.6922 3.35492 73.6922 7.7591V44.594C73.6922 48.9982 73.6922 48.9982 63.9772 48.9982V50.3328Z" />
+<path d="M127.539 44.4605L112.758 1.35303H111.37L97.0057 43.86C95.7566 47.5968 93.7443 48.9982 89.997 48.9982V50.3328H104.431V48.9982C98.9487 48.9982 97.2139 47.6636 98.3936 44.1269L100.614 37.3872H115.95L117.893 43.2594C119.42 47.9305 118.379 48.9982 112.758 48.9982V50.3328H134.478V48.9982C129.065 48.9314 129.065 48.9314 127.539 44.4605ZM101.1 36.0526L108.317 14.3654L115.534 36.0526H101.1Z" />
+<path d="M145.139 15H143.532V2.89201H145.139L149.309 13.0741L153.479 2.89201H155.121V15H153.513V10.2104C153.513 7.94957 153.53 7.12897 153.613 6.27488L150.08 15H148.539L145.022 6.30837C145.106 6.89451 145.139 8.13378 145.139 9.82522V15ZM158.107 15H156.399L160.82 2.89201H162.646L167.084 15H165.359L164.27 11.9856H159.179L158.107 15ZM161.524 5.50452L159.682 10.5621H163.785L161.926 5.50452C161.842 5.27007 161.758 4.98537 161.725 4.80115C161.691 4.96862 161.608 5.25332 161.524 5.50452ZM173.01 4.23176C170.398 4.23176 168.823 6.15765 168.823 9.02137C168.823 11.9521 170.532 13.6435 173.027 13.6435C175.087 13.6435 176.745 12.5885 176.745 10.1434V9.79172H172.692V8.33474H178.285V15.0167H176.912L176.795 13.3756C176.142 14.4306 174.668 15.201 172.893 15.201C169.46 15.201 167.099 12.7224 167.099 8.98787C167.099 5.30356 169.477 2.69105 173.044 2.69105C175.69 2.69105 177.75 4.21501 178.151 6.54283H176.41C175.958 5.00212 174.618 4.23176 173.01 4.23176ZM182.499 10.0764L178.396 2.89201H180.238L182.934 7.73186C183.102 8.01655 183.202 8.25101 183.336 8.53571C183.487 8.23426 183.52 8.13378 183.738 7.73186L186.417 2.89201H188.209L184.14 10.0764V15H182.499V10.0764ZM188.748 15H187.04L191.461 2.89201H193.287L197.725 15H196L194.911 11.9856H189.82L188.748 15ZM192.165 5.50452L190.322 10.5621H194.425L192.567 5.50452C192.483 5.27007 192.399 4.98537 192.366 4.80115C192.332 4.96862 192.248 5.25332 192.165 5.50452ZM200.64 15H198.999V2.89201H203.571C206.167 2.89201 207.708 4.26525 207.708 6.52608C207.708 8.20077 206.87 9.40654 205.363 9.8922L207.825 15H205.999L203.739 10.2104H200.64V15ZM200.64 4.36574V8.75342H203.588C205.112 8.75342 205.983 7.93282 205.983 6.54283C205.983 5.13609 205.078 4.36574 203.571 4.36574H200.64ZM142.359 22.3992V20.892H151.286V22.3992H147.651V33H146.01V22.3992H142.359ZM152.517 28.6961V20.892H154.158V28.5956C154.158 30.5382 155.23 31.61 157.156 31.61C159.065 31.61 160.12 30.5215 160.12 28.5956V20.892H161.778V28.6961C161.778 31.476 160.003 33.201 157.156 33.201C154.292 33.201 152.517 31.4928 152.517 28.6961ZM168.174 33H164.172V20.892H168.107C171.724 20.892 174.169 23.3371 174.169 26.9544C174.169 30.555 171.758 33 168.174 33ZM167.99 22.3992H165.813V31.476H168.057C170.753 31.476 172.461 29.7344 172.461 26.9544C172.461 24.1409 170.753 22.3992 167.99 22.3992ZM186.842 26.9376C186.842 30.6219 184.43 33.201 180.997 33.201C177.58 33.201 175.202 30.6219 175.202 26.9376C175.202 23.2701 177.597 20.6743 181.014 20.6743C184.447 20.6743 186.842 23.2533 186.842 26.9376ZM185.117 26.9376C185.117 24.1242 183.475 22.2653 181.014 22.2653C178.552 22.2653 176.927 24.1242 176.927 26.9376C176.927 29.7511 178.552 31.6268 181.014 31.6268C183.475 31.6268 185.117 29.7344 185.117 26.9376ZM190.213 33H188.606V20.892H190.213L194.383 31.0741L198.553 20.892H200.195V33H198.587V28.2104C198.587 25.9496 198.604 25.129 198.687 24.2749L195.154 33H193.613L190.096 24.3084C190.18 24.8945 190.213 26.1338 190.213 27.8252V33ZM208.892 17.7771L207.452 20.0044H206.229L207.368 17.7771H208.892ZM203.181 33H201.473L205.894 20.892H207.72L212.158 33H210.433L209.344 29.9856H204.253L203.181 33ZM206.598 23.5045L204.756 28.5621H208.859L207 23.5045C206.916 23.2701 206.832 22.9854 206.799 22.8012C206.765 22.9686 206.681 23.2533 206.598 23.5045ZM215.073 33H213.432V20.892H215.073L221.27 30.2535V20.892H222.911V33H221.27L215.073 23.6385V33ZM228.26 28.0764L224.157 20.892H225.999L228.695 25.7319C228.862 26.0166 228.963 26.251 229.097 26.5357C229.248 26.2343 229.281 26.1338 229.499 25.7319L232.178 20.892H233.97L229.901 28.0764V33H228.26V28.0764ZM245.269 26.9376C245.269 30.6219 242.858 33.201 239.424 33.201C236.008 33.201 233.63 30.6219 233.63 26.9376C233.63 23.2701 236.025 20.6743 239.441 20.6743C242.874 20.6743 245.269 23.2533 245.269 26.9376ZM243.544 26.9376C243.544 24.1242 241.903 22.2653 239.441 22.2653C236.979 22.2653 235.355 24.1242 235.355 26.9376C235.355 29.7511 236.979 31.6268 239.441 31.6268C241.903 31.6268 243.544 29.7344 243.544 26.9376ZM246.33 24.1577C246.33 22.081 248.005 20.6743 250.5 20.6743C252.811 20.6743 254.301 21.9638 254.435 24.0572H252.777C252.694 22.8514 251.84 22.148 250.483 22.148C248.959 22.148 247.971 22.9184 247.971 24.1074C247.971 25.0787 248.524 25.6649 249.663 25.9328L251.655 26.4017C253.632 26.8539 254.636 27.9257 254.636 29.6339C254.636 31.811 252.945 33.201 250.366 33.201C247.904 33.201 246.263 31.9115 246.162 29.8348H247.837C247.871 30.9904 248.842 31.7272 250.366 31.7272C251.974 31.7272 252.995 30.9736 252.995 29.7679C252.995 28.8133 252.476 28.2104 251.32 27.9424L249.328 27.4903C247.351 27.0381 246.33 25.8993 246.33 24.1577ZM144.034 51H142.326L146.747 38.892H148.573L153.01 51H151.286L150.197 47.9856H145.106L144.034 51ZM147.451 41.5045L145.608 46.5621H149.711L147.852 41.5045C147.769 41.2701 147.685 40.9854 147.651 40.8012C147.618 40.9686 147.534 41.2533 147.451 41.5045ZM155.926 38.892V45.7582L161.319 38.892H163.278L159.225 44.0333L163.345 51H161.436L158.137 45.4233L155.926 48.22V51H154.285V38.892H155.926ZM165.214 51H163.506L167.927 38.892H169.752L174.19 51H172.465L171.377 47.9856H166.286L165.214 51ZM168.63 41.5045L166.788 46.5621H170.891L169.032 41.5045C168.948 41.2701 168.865 40.9854 168.831 40.8012C168.798 40.9686 168.714 41.2533 168.63 41.5045ZM179.467 51H175.465V38.892H179.4C183.017 38.892 185.463 41.3371 185.463 44.9544C185.463 48.555 183.051 51 179.467 51ZM179.283 40.3992H177.106V49.476H179.35C182.046 49.476 183.754 47.7344 183.754 44.9544C183.754 42.1409 182.046 40.3992 179.283 40.3992ZM192.926 35.7771L191.469 38.0044H190.263L191.386 35.7771H192.926ZM194.601 51H187.216V38.892H194.601V40.3992H188.857V44.184H194.032V45.641H188.857V49.476H194.601V51ZM198.252 51H196.644V38.892H198.252L202.422 49.0741L206.592 38.892H208.233V51H206.625V46.2104C206.625 43.9496 206.642 43.129 206.726 42.2749L203.192 51H201.651L198.135 42.3084C198.218 42.8945 198.252 44.1338 198.252 45.8252V51ZM212.359 38.892V51H210.717V38.892H212.359ZM215.35 51H213.641L218.063 38.892H219.888L224.326 51H222.601L221.512 47.9856H216.421L215.35 51ZM218.766 41.5045L216.924 46.5621H221.027L219.168 41.5045C219.084 41.2701 219 40.9854 218.967 40.8012C218.933 40.9686 218.85 41.2533 218.766 41.5045Z" /></svg></div>
+    <div class="kicker">Fehér könyv · Mesterséges intelligencia · 2026. december</div>
+    <h1>MI-ért vagy MI-értünk?<span class="t2">Ajánlások a mesterséges intelligencia tudományos, innovációs és oktatási hasznosításáról</span></h1>
+    <div class="alcim">Készült az MTA székházában 2026. október 7-én tartott „MI-ért vagy MI-értünk? Tudomány, kutatás, innováció és a mesterséges intelligencia” című témanap tudományos előadásain és kerekasztal-beszélgetésein elhangzottak alapján, a részt vevő szakértők közreműködésével</div>
+    <div class="meta"><b>Szerkesztette: Varga Pál (BME VIK)</b><br>Közreműködtek: Imre Sándor, Prószéky Gábor, Benczúr András, Németh Géza, Kosztin Annamária, Horváth Gábor, Monostori László, Ligeti-Nagy Noémi, Jelasity Márk, Tikk Domonkos, Huszár Ferenc, Csepeli György</div>
+  </div>
+  <a class="cue" href="#osszefoglalo">Tovább<i></i></a>
+</section>
+
+<main>
+  <section class="summary" id="osszefoglalo">
+    <h2 class="reveal">Vezetői összefoglaló</h2>
+    <div class="reveal"><p>A mesterséges intelligencia (MI) néhány év alatt a kutatás, a gyógyítás, a gyártás és a közszolgáltatások mindennapi eszközévé vált. A 2022-es nagy nyelvmodell-áttörés után 2025–2026-ra az önállóan tervező, eszközöket használó <em>MI-ágensek</em> kora érkezett el: a gépek ma már hipotézist generálnak, kódot írnak, kísérletet futtatnak, cikket fogalmaznak és bírálnak. Ez a fehér könyv a Magyar Tudományos Akadémia 2026. október 7-i témanapjának <a class="cite" href="#ref-mtahir" data-ref="mtahir">[1]</a> előadásaira és kerekasztal-beszélgetésére <a class="cite" href="#ref-temanap" data-ref="temanap">[2]</a>, a hazai és európai MI-stratégiák legújabb irányaira, valamint a hazai szakmai közösség (köztük a HTE <em>AI Hungary Manifesto</em> <a class="cite" href="#ref-hte" data-ref="hte">[3]</a>) javaslataira épül.</p></div>
+    <div class="key-t" style="margin-top:26px">A fehér könyv öt fő üzenete</div>
+    <div class="msgs"><article class="msg reveal" style="--d:0ms"><div class="msg-n">1</div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="3"/><path d="M6 21v-3a6 6 0 0 1 12 0v3"/><path d="M17 3.5l1.5-1.5M19 7h2M7 3.5L5.5 2M5 7H3"/></svg><h3>Az MI ma már a kutatás résztvevője, nem csupán eszköze.</h3><p>A humán intelligencia meghatározó szerepe megmarad, de átalakul: a feladatok végrehajtása helyett egyre inkább azok koordinálása és a végrehajtás irányítása, valamint ellenőrzése lesz az ember dolga. A célkitűzés, az etikai mérlegelés és az eredményekért vállalt felelősség az emberé marad, és ennek feltételeit tudatosan meg kell őrizni.</p></article><article class="msg reveal" style="--d:90ms"><div class="msg-n">2</div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg><h3>A biztonság és a megbízhatóság kulcsfontosságúak.</h3><p>Kritikus rendszerekben (ipar, egészségügy, hálózatok) csak ellenőrizhető, visszaállítható, kockázattal arányosan felhatalmazott MI-döntés vezethet önálló beavatkozáshoz.</p></article><article class="msg reveal" style="--d:180ms"><div class="msg-n">3</div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h3>A számítási kapacitás a kutatási infrastruktúra része.</h3><p>A hozzáférés – nem feltétlenül a saját hardver – ugyanúgy feltétele a versenyképes kutatásnak, mint egy laboratórium.</p></article><article class="msg reveal" style="--d:270ms"><div class="msg-n">4</div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/></svg><h3>Az MI-műveltség alapkompetencia</h3><p>az oktatás minden szintjén, a kutatásban és a munkahelyeken – de a kritikus gondolkodás elsajátítása fontosabb, mint az eszközhasználaté.</p></article><article class="msg reveal" style="--d:360ms"><div class="msg-n">5</div><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M3 21V3"/><path d="M5 19c6 0 9-2 11-6s2.5-7 4-9"/></svg><h3>A terület jelenlegi fejlődése nem lineáris, hanem exponenciális jellegű.</h3><p>Magyarországnak nem szabad lemaradnia – ehhez európai együttműködésben, de saját, kiszámítható és nemzetközi léptékű befektetésekkel kell az MI-átalakulás aktív szereplőjévé válnia.</p></article></div>
+    <div class="reveal"><p>A dokumentum a 7. fejezetben <strong>tíz konkrét ajánlást</strong> fogalmaz meg az Akadémia, a tudomány- és innovációpolitika, valamint a felsőoktatás és a köznevelés szereplői számára.</p></div>
+  </section>
+
+  <section class="chapter" id="f1"><header class="ch-h reveal"><span class="ch-n">1</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg><h2>Bevezetés: kerék vagy dzsinn?</h2></header><p>Pósfai Mihály, az MTA elnöke programjában kiemelt szerepet szánt az Akadémia tanácsadó, a társadalmat támogató szerepének. Ehhez illeszkedik a <em>témanapok</em> sorozata: a tudósok a társadalom széles rétegeit érintő kérdéseket nyilvánosan, interaktív formában tárgyalják meg, és a tanulságokat fehér könyvben foglalják össze. A mesterséges intelligenciával két témanap is foglalkozott; ez a dokumentum a Műszaki Tudományok Osztálya által szervezett, a kutatásra és innovációra fókuszáló napot dolgozza fel.</p><figure class="quote reveal"><blockquote><p>Ha a mesterséges intelligenciát hallom, két szó jut eszembe: a kerék és a dzsinn. A kerék, mert az emberiség történetében hasonló léptékű innováció. A dzsinn, mert ha kiszabadult a palackból, jóra és rosszra egyaránt használható. Visszazárni nem kell – de egészséges viszonyt kell kialakítanunk vele, és meg kell tartanunk felette a kontrollt.</p></blockquote><figcaption>Imre Sándor, az MTA Műszaki Tudományok Osztályának elnöke (szerkesztett idézet)</figcaption></figure><p>A párhuzam az ipari forradalommal kézenfekvő: a gőzgép elterjedésekor évtizedekig nem látszott, mire lesz képes a gépesítés, és a félelmek – főként a munka elvesztésétől – akkor is erősek voltak. Ma ugyanígy az MI <em>alkalmazási területeinek azonosítása</em> elején tartunk. A különbség a tempó: a technológia hónapok alatt változik, miközben a társadalmi, oktatási és intézményi alkalmazkodás évek alatt történik meg. Ez a fehér könyv ezért nem technológiai előrejelzést ad, hanem <strong>elveket és cselekvési javaslatokat</strong>, amelyek a gyors változás mellett is érvényesek maradhatnak.</p><p>A dokumentum felépítése a következő. A 2. fejezet a technológia 2026-os állapotát foglalja össze; a 3. fejezet az MI tudományban betöltött szerepét és kockázatait; a 4. fejezet az ipari, egészségügyi és hálózati alkalmazások tanulságait. Az 5. fejezet a hazai és európai szakpolitikai környezetet, a 6. fejezet az oktatás feladatait tekinti át. A 7. fejezet – konklúzióként – tíz ajánlást fogalmaz meg.</p></section><section class="chapter" id="f2"><header class="ch-h reveal"><span class="ch-n">2</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><h2>Hol tart ma a mesterséges intelligencia?</h2></header><h3 class="sub"><span>2.1</span> A nyelvmodellektől az ágensekig</h3><p>A nagy nyelvmodellek (LLM-ek) útja egy évtized alatt három korszakon vezetett át. A <em>„szobatudós” korszakban</em> (2017–2022) a modellek a betanítás pillanatában rögzített szövegtudásból dolgoztak: meggyőzően fogalmaztak, de gyakran tévedtek („hallucináltak”). A <em>„szerszámosláda” korszakban</em> (2023–2024) keresővel, számológéppel, dokumentumtárral (RAG) és egyéb eszközökkel egészültek ki, így tényszerűbbé váltak. Az elmúlt másfél-két évben pedig megjelentek az <em>önálló munkatársként</em> viselkedő <strong>ágensek</strong>: a felhasználó szándékát lebontják részfeladatokra, eszközöket és más ágenseket indítanak, majd az eredményt összegzik. A látványos fejlődés jelentős része tehát nem magában a nyelvmodellben, hanem a <em>szándékértésben és a feladatok szétosztásában</em> történt.</p><p>A technikai háttér közben gyökeresen átalakult: a figyelembe vehető szövegkörnyezet (kontextusablak) a 2022-es néhány ezer szóról tízmillió token nagyságrendre nőtt; a szakértőkeverék-architektúrák (MoE), a kis rangú finomhangolás (LoRA) és a kvantálás lehetővé tette, hogy <strong>kisebb, helyben futtatható modellek</strong> is versenyképesek legyenek – ami adatvédelmi és szuverenitási szempontból is fontos. A beszédtechnológiában a külön beszédfelismerő, szövegfeldolgozó és beszédszintetizáló komponenseket egységes, <em>multimodális alapmodellek</em> váltják fel, amelyekben a köztes reprezentáció már nem feltétlenül szöveg.</p><div class="eras reveal">
+<div class="era" tabindex="0"><span class="era-y">2017–2022</span><b>„Szobatudós”</b><small>betanításkor rögzített szövegtudás, hallucináció</small></div>
+<div class="era" tabindex="0"><span class="era-y">2023–2024</span><b>„Szerszámosláda”</b><small>kereső, számológép, RAG – tényszerűbb válaszok</small></div>
+<div class="era now" tabindex="0"><span class="era-y">2025–2026</span><b>Ágensek</b><small>szándékértés, részfeladatok, eszközök és más ágensek indítása</small></div>
+</div>
+<div class="ctx reveal">
+<div class="ctx-h"><b>Mennyi szöveget lát egyszerre a modell?</b> – a kontextusablak növekedése</div>
+<div class="ctx-row"><span class="ctx-y">2022</span><div class="ctx-vis"><i class="page"></i></div><small>néhány ezer szó – egy rövid tanulmány</small></div>
+<div class="ctx-row"><span class="ctx-y">2026</span><div class="ctx-vis shelf"></div><small>~10 millió token – több tucat regény egyszerre</small></div>
+</div>
+<div class="local reveal"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg><div><b>Kisebb modell, helyben futtatva</b><small>A hatékonyabb architektúrák és tömörítési eljárások révén versenyképes modellek futnak saját szerveren is – az adat házon belül marad.</small></div></div><h3 class="sub"><span>2.2</span> Korlátok és nyitott kérdések</h3><ul><li><p><strong>Világmodell helyett szövegmodell.</strong> A jelenlegi rendszerek a világról alkotott <em>leírásokból</em> tanulnak, nem a világból. A következő hullám a videóból, szimulációból, fizikai interakcióból tanuló „világmodellek” felé mutat, de általánosan használható világmodell még nincs.</p></li><li><p><strong>Az LLM nem minden.</strong> Az ipari, orvosi és hálózati mérési adatokra (idősorok, szenzorjelek) még nem érkezett el a „ChatGPT-pillanat”: a legnagyobb ilyen alapmodellek tanítóadata nagyságrendekkel kisebb és heterogénebb, mint a nyelvmodelleké, ezért a klasszikus, jól megalapozott módszerek (pl. az anomáliadetektálásban az <em>Isolation Forest</em>) ma is gyakran jobbak. Az anomália sokszor nem törlendő zaj, hanem éppen a tudományos felfedezés hordozója.</p></li><li><p><strong>Mérhetőség.</strong> Nem az a kérdés, hogy „jobb lett-e” az MI, hanem hogy <em>miben</em> lett jobb – és miben rosszabb. A benchmarkok gyorsan telítődnek; a magyar nyelvi és kulturális képességek mérésére hazai fejlesztésű értékelőrendszer (HuGME <a class="cite" href="#ref-hugme" data-ref="hugme">[4]</a>) is rendelkezésre áll. A beszédalapú asszisztensekre ugyanakkor ma sincs szabványos, célfeladat-alapú értékelési módszertan.</p></li><li><p><strong>Erőforrásigény.</strong> A repülőgép-hasonlat szerint az MI sokkal nagyobb „tudástömeget” mozgat, mint bármely ember – de óriási az „üzemanyagigénye”: energia, hűtés, chipellátás. Az exponenciális növekedés fizikai és gazdasági korlátokba ütközik.</p></li></ul><aside class="key reveal"><div class="key-t">Kulcsüzenet</div><p>A fejlődés iránya egyértelmű: a nyelvi felületű, eszközöket használó, egyre önállóbb ágensek felé halad. A tudományos és szakpolitikai döntéseknek azonban nemcsak a nyelvmodellekre, hanem a nem nyelvi MI-re (mérési adatok, anomáliák, fizikai rendszerek) is építeniük kell, és a teljesítményt feladatonként, magyar nyelvre és kontextusra is mérni kell.</p></aside></section><section class="chapter" id="f3"><header class="ch-h reveal"><span class="ch-n">3</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg><h2>MI a tudományban: eszköz, kutatótárs vagy vezető kutató?</h2></header><h3 class="sub"><span>3.1</span> Az „AI for Science” gyakorlata</h3><p>A kutatóágensek ma képesek irodalmat gyűjteni, hipotézist javasolni, kísérleti kódot írni és futtatni, eredményt dokumentálni, cikket fogalmazni, sőt bírálatot is készíteni. A gyakorlatban a kutató szerepe egy kis csapatot irányító <em>tervezőéhez</em> hasonul, mert az ágensek „junior munkatársként” dolgoznak: gyorsak, fáradhatatlanok és kudarcok után sem veszítenek motivációt, de időnként elfelejtenek, félreértenek vagy elakadnak. Egy autonóm kísérletsorozatban például mintegy 180 futtatásból nagyjából minden harmadik hozott javulást – ember számára ez demotiváló arány lenne, a gép számára nem (a kerekasztal egyik résztvevőjének beszámolója <a class="cite" href="#ref-temanap" data-ref="temanap">[2]</a>).</p><p>A nagy adatbázisokon végzett kutatás egyúttal <strong>módszertani csapdákra</strong> is rávilágít: a kis mintás statisztika és a p-érték-vadászat, a tanító- és tesztadat szétválasztásának hiánya, illetve az előrejelző modellek mögötti torzítások (pl. ha egy szűrőprogram mellékhatását kockázati tényezőnek véljük). A tapasztalat szerint az ipari és orvosi projektekben a puszta előrejelzésnél gyakran fontosabb a <strong>magyarázat</strong>: <em>miért</em> romlik el egy folyamat, mi a hibaok.</p><div class="runs reveal" aria-label="180 autonóm futtatásból nagyjából minden harmadik hozott javulást">
+<div class="runs-h"><b>180 autonóm futtatás</b> – minden pont egy kísérlet; a rózsaszínek hoztak javulást <span class="hint">(vigye fölé az egeret)</span></div>
+<div class="runs-grid"></div></div><h3 class="sub"><span>3.2</span> Mi marad az ember feladata?</h3><p>A kerekasztal-beszélgetés résztvevői egyetértettek abban, hogy az MI ma már a kutatás <em>résztvevője</em>, és a határ az eszköz és a kutatótárs között gyorsan tolódik. <strong>A humán intelligencia meghatározó szerepe ettől nem szűnik meg, hanem átalakul:</strong> az ember feladatvégrehajtó szerepét fokozatosan a feladatok koordinálása, a végrehajtás irányítása, valamint ellenőrzése veszi át. Ez a kutatásban, az iparban (4. fejezet) és a hálózatok üzemeltetésében egyaránt megfigyelhető. Az irányító szerep három dolgot követel meg, amelyek az ember felelőssége maradnak:</p><ul><li><p><strong>az etikai mérlegelés</strong> – mi jó és mi rossz, mire és milyen célra vetjük be a technológiát;</p></li><li><p><strong>a célkitűzés</strong> – mit érdemes kutatni, mi szerint mérünk, milyen döntéseket alapozunk az eredményekre;</p></li><li><p><strong>a felelősségvállalás</strong> – csak azért vállalhatunk felelősséget, amit értünk.</p></li></ul><figure class="quote reveal"><blockquote><p>Ha a fiatal kutatók nem mennek végig azokon a lépcsőfokokon, amelyeken mi végigmentünk, akkor a célok kijelölésének és az eredményekért vállalt felelősségnek a képessége is megkérdőjeleződik – különösen, ha az eredményeket is egy másik MI értékeli.</p></blockquote><figcaption>részlet a kerekasztal-beszélgetésből</figcaption></figure><p>A nagy áttörések gyakran egy kilógó esetből, egy anomáliából születnek, amelyre a jelenlegi, a „legvalószínűbb folytatásra” optimalizált modellek nem érzékenyek. Az emberi kíváncsiság és a szokatlanra való nyitottság ezért a jövőben is a felfedezés kulcsa marad.</p><h3 class="sub"><span>3.3</span> A tudományos publikálás és bírálat válsága</h3><p>Könnyű lett publikálni: a vezető gépi tanulási konferenciák beküldött cikkeinek száma exponenciálisan nő, egyes konferenciákra már több tízezer kézirat érkezik. A hagyományos bibliometria értéke a szemünk láttára erodálódik, a szakmai bírálat (<em>peer review</em>) kapacitása elfogy. Egyes közösségek kontrollált kísérletekkel vizsgálják az MI-alapú bírálatot. A hálózat- és szolgáltatásmenedzsment vezető konferenciája, az IEEE CNSM 2026 külön szekciót nyitott a teljes egészében MI által végzett kutatásoknak: a 21 beküldött cikket egyenként három nagy nyelvmodell bírálta közös szempontrendszer szerint. A kiválasztott munkákat és a tanulságokat egy dedikált szekcióban vitatták meg a szakemberek, majd javaslatot tettek a publikációs eredmények reprodukálhatóságának megkönnyítésére, valamint a bírálati folyamatok felülbírálására is <a class="cite" href="#ref-cnsm" data-ref="cnsm">[5]</a>.</p><aside class="key reveal"><div class="key-t">Kockázat a kutatásfinanszírozásban</div><p>Az, hogy milyen kutatások indulnak el, nagyrészt a finanszírozáson múlik. Ha a pályázatértékelésben és a bírálatban ellenőrizetlenül terjed az MI használata, az <em>a tudomány irányának kijelölését</em> is a gépekre bízhatja. Erre világos, átlátható szabályok kellenek – beleértve a bizalmas kéziratok külső szolgáltatókhoz való feltöltésének tilalmát.</p></aside><p>Az MI legnagyobb tudományos áttöréseit a résztvevők az <strong>egészségügyben és gyógyszerfejlesztésben</strong>, az <strong>anyagtudományban</strong> és a <strong>matematikában</strong> várják; ez utóbbiban a gép által ellenőrizhető (formalizált) bizonyítások megjelenése minőségi változást jelez.</p><div class="flow reveal" aria-label="Az MI-only szekció bírálati folyamata">
+<div class="fl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg><b>21</b><small>teljes egészében MI által végzett kutatás</small></div>
+<div class="fl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg><b>3 × LLM</b><small>bíráló cikkenként, közös szempontrendszerrel</small></div>
+<div class="fl"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1.3"/></svg><b>Kiválasztás</b><small>a gépi bírálatok alapján</small></div>
+<div class="fl hum"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20v-1a6 6 0 0 1 12 0v1M14 20v-1a4.5 4.5 0 0 1 8 0v1"/></svg><b>Emberi panel</b><small>diszkusszió a közönséggel – a döntés emberi kézben</small></div>
+</div></section><section class="chapter" id="f4"><header class="ch-h reveal"><span class="ch-n">4</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6l6-3v18z"/><path d="M7 18h2M12 18h2M17 18h2"/></svg><h2>Tanulságok az alkalmazásokból: ipar, egészségügy, hálózatok</h2></header><h3 class="sub"><span>4.1</span> Intelligens gyártás és Ipar 5.0</h3><p>A gyártás az MI egyik legrégebbi alkalmazási területe, amelyben a magyar kutatásnak nemzetközileg elismert hagyománya van: az <em>intelligens gyártórendszerek</em> fogalmát Hatvany József vetette fel, és a hazai iskola (SZTAKI, BME) azóta is a terület élvonalában dolgozik. Az intelligens gyártórendszer olyan rendszer, amely előre nem látott eseményeket is képes kezelni hiányos és pontatlan információ mellett is. Ma az ipar <em>ipari alapmodellekről</em> (industrial foundation models), digitális ikrekről és ágensalapú folyamatirányításról beszél. A gyártás szigorú követelményei miatt ugyanakkor kulcskérdés a <strong>fizikai törvényszerűségeket figyelembe vevő MI</strong>, a biztonsági korlátok beépítése, a téves riasztások arányának csökkentése, a bemutatásból tanulás és a valós üzemi bevezetés.</p><p>Az <strong>Ipar 5.0</strong> az Ipar 4.0 adatvezérelt hatékonyságán túl három célt tűz ki: <em>emberközpontúság</em> (a dolgozót segítse, ne helyettesítse), <em>fenntarthatóság</em> és <em>reziliencia</em>. Egy 53 partnert összefogó, 2026-ban zárult európai projekt (AIMS5.0) tapasztalatai szerint <a class="cite" href="#ref-varga-olaszi" data-ref="varga-olaszi">[6]</a>, <a class="cite" href="#ref-varga-ipar" data-ref="varga-ipar">[7]</a>:</p><ul><li><p>az iparnak ma <strong>nem új algoritmusokra</strong>, hanem jól illeszthető <em>eszközökre</em> és eszközláncokra van szüksége;</p></li><li><p>az érték a szerszám „nyelében” van: interfészekben, dokumentációban, telepítési útmutatókban – amelyeket ma már gépek is olvasnak;</p></li><li><p>a <strong>bizalom, magyarázhatóság és tényszerű helyesség</strong> a nagy nyelvmodellek ipari megjelenésével a projekt egyik fő fókuszává vált;</p></li><li><p>a jól tervezett MI-megoldás teljes energiamérlege is lehet pozitív <a class="cite" href="#ref-varga-ipar" data-ref="varga-ipar">[7]</a>.</p></li></ul><p>A következő lépés az <strong>ember–robot együttműködés</strong> közös munkatérben, akár humanoid robotokkal. Ennek legnagyobb kihívása nem a robot, hanem az ember: bizalom, kognitív terhelés, stressz – ezért az ilyen projektekben pszichológusoknak is helyük van. Új feladat a <em>szándékalapú</em> irányítás: hogyan fogalmazzon meg az ember fizikai térben végrehajtandó célt úgy, hogy a biztonsági fékek garantáltan működjenek.</p><h3 class="sub"><span>4.2</span> Egészségügy: predikció, prevenció, távmonitorozás</h3><p>Az egészségügyi adatok a világ adatmennyiségének jelentős részét adják, a szív- és érrendszeri betegségek pedig ma is vezető halálokok. A kardiológiában az MI az EKG-elemzéstől a kockázatbecslésen át a terápiás döntéstámogatásig a betegút minden pontján megjelenik. Hazai példák mutatják, hogy a távmonitorozott szívelégtelen betegek túlélése jobb a hagyományosan követettekénél <a class="cite" href="#ref-bogyi" data-ref="bogyi">[8]</a>, és egy közel ezer beteget követő hazai vizsgálat előzetes, még nem publikált eredményei szerint a <strong>napi szintű távmonitorozáson és MI-alapú trendelemzésen</strong> alapuló beavatkozás – gyógyszer és mellékhatás nélkül – már egy éven belül érdemi mortalitáscsökkenést hozhat <a class="cite" href="#ref-temanap" data-ref="temanap">[2]</a>. Hazai fejlesztésű, gépi tanulásra épülő kockázati pontrendszer (SEMMELWEIS-CRT) a hagyományos pontrendszereknél pontosabbnak bizonyult <a class="cite" href="#ref-tokodi" data-ref="tokodi">[9]</a>. A technológia sokszor évek óta elérhető, a szűk keresztmetszet a <strong>finanszírozás, az egységes adatinfrastruktúra és a szabályozás</strong>: ma nincs központi, kutatásra alkalmas hazai klinikai adatbázis, a leletek jelentős része strukturálatlan dokumentum.</p><h3 class="sub"><span>4.3</span> Hálózat- és szolgáltatásmenedzsment: autonómia bizonyítékkal</h3><p>A távközlési és informatikai hálózatok üzemeltetése a reaktív, riasztásalapú működéstől az <em>autonóm</em>, zárt hurkú irányítás felé halad (ágensek, szándékalapú vezérlés, digitális ikrek). Az autonómia alacsony szintjein (lekérdezés, diagnosztika, javaslattétel) erős a tudományos bizonyíték, a magasabb szinteken viszont – ahol a legnagyobb beavatkozási jogot adnánk – a legkevesebb. A hibák jellemzően nem a szintaxisban, hanem a több lépésen át követett specifikációban és a <em>driftben</em> jelentkeznek (szándék-, digitálisiker-, modell- és memóriadrift) <a class="cite" href="#ref-varga-halozat" data-ref="varga-halozat">[10]</a>.</p><aside class="key reveal"><div class="key-t">Horizontális tanulság a kritikus rendszerekhez</div><ul><li><p><strong>A bizonyíték elsődleges, nem a nyelvmodell:</strong> amit nem lehet ellenőrizni és auditálni, abból nem lehet önálló végrehajtás.</p></li><li><p><strong>A felhatalmazás skálázódjon a kockázattal:</strong> a beavatkozás előtti „kockázati kapu” mérlegelje a rendszer bizonyosságát, a hiba következményét és a visszaállítás költségét.</p></li><li><p><strong>A következtetés és a végrehajtási jog váljon el:</strong> a zöld gombot egyelőre tapasztalt, számonkérhető embernek kell megnyomnia; a piros gomb minden autonómiaszinten maradjon meg.</p></li><li><p><strong>A működési folyamat validálása és tanúsítása:</strong> az ipari termelési folyamatok tanúsításához hasonlóan kiemelt cél, hogy ne csak az egyes kimeneteket, hanem az MI-alapú rendszerek <em>működési folyamatát</em> (adatok, tanítás, bevezetés, felügyelet, visszaállítás) is validálni és független félnek tanúsítani lehessen. Minél összetettebb egy rendszer, annál kevésbé lehet minden egyes döntését emberi szemmel ellenőrizni, ezért a bizalom alapja a folyamat igazolt minősége lesz.</p></li><li><p><strong>A modelleknek életciklusuk van:</strong> validálás, bevezetés homokozóban és korlátozott körben, monitorozás, újratanítás, visszaállítás és „nyugdíjazás”.</p></li></ul></aside><p>Ugyanez érvényes a közszolgáltatásokra is: a beszédalapú ügyfélszolgálati és közvélemény-kutató rendszerek tapasztalatai szerint a gépi interakciót mindig világosan jelezni kell, és garantálni kell, hogy az ügyfél <strong>emberhez is fordulhasson</strong>.</p><div class="ladder reveal">
+<div class="ladder-h"><b>Autonómia és bizonyíték</b> – húzza a csúszkát: <strong>minél nagyobb</strong> a beavatkozási jog, <strong>annál kevesebb</strong> a jelenleg elérhető tudományos bizonyíték a biztonságos és helyes működésről.</div>
+<input type="range" min="0" max="4" value="0" step="1" id="lvl" aria-label="Autonómiaszint">
+<div class="ladder-steps"><span>Lekérdezés</span><span>Diagnosztika</span><span>Javaslattétel</span><span>Végrehajtás jóváhagyással</span><span>Önálló végrehajtás</span></div>
+<div class="ladder-bars">
+ <div><label>Beavatkozási jog</label><div class="bar"><i id="b-right"></i></div></div>
+ <div><label>Tudományos bizonyíték</label><div class="bar ev"><i id="b-ev"></i></div></div>
+</div>
+<div class="ladder-gate"><span class="gate" id="gate">Kockázati kapu: nyitva</span><span class="btn-red" title="A piros gomb minden autonómiaszinten megmarad">STOP</span></div>
+</div></section><section class="chapter" id="f5"><header class="ch-h reveal"><span class="ch-n">5</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M18.00 12.00l.01 0"/><path d="M17.20 15.00l.01 0"/><path d="M15.00 17.20l.01 0"/><path d="M12.00 18.00l.01 0"/><path d="M9.00 17.20l.01 0"/><path d="M6.80 15.00l.01 0"/><path d="M6.00 12.00l.01 0"/><path d="M6.80 9.00l.01 0"/><path d="M9.00 6.80l.01 0"/><path d="M12.00 6.00l.01 0"/><path d="M15.00 6.80l.01 0"/><path d="M17.20 9.00l.01 0"/></svg><h2>Szakpolitikai környezet: hol tart Magyarország és Európa?</h2></header><h3 class="sub"><span>5.1</span> Hazai stratégiák és kormányzati irányok</h3><p><strong>Magyarország Mesterséges Intelligencia Stratégiája (2025–2030)</strong> <a class="cite" href="#ref-strategia" data-ref="strategia">[11]</a> a 2020-as stratégia átdolgozásaként változatlanul hagyta a fő gazdasági célokat (az MI hozzájárulása a GDP-hez, termelékenységnövekedés, MI-vel támogatott munkahelyek), és újakat vezetett be: 200 hazai MI-startup, 40 petaflopos szuperszámítógép, magyar nyelvű nagy nyelvmodell, nemzeti MI-kutatóközpont, valamint az uniós MI-rendelet végrehajtását segítő MI Hivatal és MI Tanács. Szakmai elemzések szerint a dokumentum ambiciózus, de kevés benne a végrehajtási konkrétum, és a 2020-as oktatási célok nagyrészt nem teljesültek. Az 1405/2025. (XI. 4.) Korm. határozat <a class="cite" href="#ref-korm1405" data-ref="korm1405">[12]</a> 2026 végéig írta elő az MI-oktatás integrációjának elindítását a köznevelésben, a szakképzésben és a felsőoktatásban.</p><p>A 2026 tavaszán megalakult kormány <strong>Tudományos és Technológiai Minisztériumot</strong> hozott létre <a class="cite" href="#ref-ttm" data-ref="ttm">[13]</a>, amely a tudománypolitikát, az innovációt és a digitalizációt egy kézben fogja össze. A meghirdetett irányok közül a tudomány és az oktatás szempontjából a legfontosabbak:</p><ul><li><p>a K+F-ráfordítás növelése a GDP 1,3%-áról 2030-ra 2%-ra, 2035-re 3%-ra, és az NKFI Alap bővítése;</p></li><li><p>egy kb. 500 millió eurós MI-program (szuverén MI-projektek, hazai HPC, kvantumszámítás, csatlakozás az uniós <em>AI Gigafactory</em> programhoz egy lengyel vezetésű konzorciumon keresztül), évi mintegy 150 millió GPU-óra hazai kapacitással, amelynek 20–30%-a a <strong>HUN-REN és az egyetemek kutatásait</strong> szolgálná;</p></li><li><p>tárgyalások a vezető MI-laborokkal a magyar szakemberek élvonalbeli modellekhez való hozzáféréséről; nemzetközi MI-kutatócsoportokat vonzó professzori székek;</p></li><li><p>a Digitális Magyarország 2030 program (MI-asszisztens a közszféra dolgozóinak, állampolgári digitális és MI-műveltségi képzések);</p></li><li><p>az oktatásban: az első önálló MI-alapszak támogatása, középiskolai innovációs pilotprogram, a Nemzeti alaptanterv átdolgozása; a kritikus gondolkodás és forrásellenőrzés tanításának elsőbbsége az eszközhasználattal szemben.</p></li></ul><p>Az új nemzeti tudományos és innovációs stratégia 2027-ben várható – ez <strong>közvetlen lehetőséget ad arra, hogy e fehér könyv ajánlásai beépüljenek</strong>.</p><div class="rd reveal">
+<div class="rd-h"><b>K+F-ráfordítás a GDP arányában</b> – meghirdetett célok</div>
+<div class="rd-bars">
+ <div class="rd-col"><div class="rd-bar" style="--h:43%"><span>1,3%</span></div><small>ma</small></div>
+ <div class="rd-col"><div class="rd-bar" style="--h:67%"><span>2%</span></div><small>2030</small></div>
+ <div class="rd-col"><div class="rd-bar hi" style="--h:100%"><span>3%</span></div><small>2035</small></div>
+</div></div>
+<div class="stats reveal">
+<div class="stat"><span class="num" data-to="500" data-pre="~" data-suf=" M€">0</span><small>MI-program</small></div>
+<div class="stat"><span class="num" data-to="150" data-pre="~" data-suf=" M">0</span><small>GPU-óra évente hazai kapacitással</small></div>
+<div class="stat"><span class="num" data-to="40" data-suf=" PF">0</span><small>szuperszámítógép a stratégiában</small></div>
+<div class="stat"><span class="num" data-to="200">0</span><small>hazai MI-startup a célok között</small></div>
+</div><h3 class="sub"><span>5.2</span> Európai keretek</h3><ul><li><p><strong>Uniós MI-rendelet (AI Act)</strong> <a class="cite" href="#ref-aiact" data-ref="aiact">[14]</a>: a tiltott gyakorlatok és az általános célú modellekre vonatkozó szabályok már hatályosak; a magas kockázatú rendszerekre vonatkozó kötelezettségek a „digitális omnibusz” nyomán 2027–2028-ra tolódnak. A rendelet az MI-jártasság (<em>AI literacy</em>) fejlesztését is célként rögzíti.</p></li><li><p><strong>Apply AI stratégia</strong> (2025) <a class="cite" href="#ref-euapply" data-ref="euapply">[15]</a> az MI ágazati alkalmazásának gyorsítására, és <strong>európai stratégia az MI tudományos alkalmazásáról</strong> (2025), amelynek része a <em>RAISE</em> (Resource for AI Science in Europe) kezdeményezés: számítási kapacitás, adat, tehetség és finanszírozás egy virtuális intézményben. Hazai kutatóhelyek (pl. HUN-REN SZTAKI) már vezető szerepet vállalnak ennek előkészítő projektjeiben.</p></li><li><p><strong>AI Factories és AI Gigafactories:</strong> európai MI-számítási központok, amelyek egyetemeknek, kutatóintézeteknek és vállalkozásoknak is nyitottak.</p></li></ul><h3 class="sub"><span>5.3</span> A szakmai közösség hangja: az AI Hungary Manifesto</h3><p>A Hírközlési és Informatikai Tudományos Egyesület (HTE) 2026. májusi MI-szimpóziumán <a class="cite" href="#ref-hte" data-ref="hte">[3]</a> ipari, egyetemi és kutatóintézeti vezetők által megfogalmazott kiáltvány öt pillérre épül: <em>versenyképesség és sebesség</em> (mérhető célok, éves jelentés), <em>ökoszisztéma és infrastruktúra</em> (biztonságos, hozzáférhető MI-kapacitás, magyar nyelvű modellek, adatterek, legális alternatíva az „árnyék-MI” helyett), <em>szabályozás és állami szerep</em> (innovációbarát, tanácsadó MI Hivatal, az állam mint katalizáló megrendelő), <em>innováció, ipar és KKV-k</em> (ágazati ütemtervek, egyetemek mint ökoszisztéma-építők) és <em>ember és társadalom</em> (MI-készségek mint alapkompetencia, kiemelten a pedagógusképzésben). A fehér könyv ajánlásai ezekkel összhangban, az Akadémia sajátos – tudományos, független, hosszú távú – nézőpontjából fogalmazódnak meg.</p></section><section class="chapter" id="f6"><header class="ch-h reveal"><span class="ch-n">6</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2.5 9 2.5 12 0v-5"/><path d="M22 9v6"/></svg><h2>Oktatás és MI-műveltség</h2></header><p>A technológia megállíthatatlanul fejlődik – „ami nem fejlődik, az a közönség”. A kerekasztal egyik legfontosabb megállapítása szerint a valódi kihívás társadalmi és oktatási: az iskolai évek kezdetétől egész életen át fel kell készítenünk magunkat, hogyan éljünk együtt ezzel a technológiával úgy, hogy mi használjuk, és ne ő használjon ki minket.</p><h3 class="sub"><span>6.1</span> MI-műveltség mint alapkompetencia</h3><p>Az MI-műveltség több, mint ügyes eszközhasználat: annak megértése, <em>mit lehet és mit nem lehet</em> elvárni a rendszerektől, hogyan ellenőrizzük a válaszaikat, mikor „hallucinálnak”, milyen adatot adunk át nekik, és hol húzódnak a felelősség határai. Ennek sorrendje is számít: <strong>előbb a kritikus gondolkodás és a forrásellenőrzés, aztán az eszközök</strong>. Az MI-műveltséget nem elszigetelt tantárgyként, hanem a meglévő tárgyakba (pl. digitális kultúra, anyanyelv, természettudományok) ágyazva érdemes fejleszteni; a legfontosabb szűk keresztmetszet a <strong>pedagógusok felkészítése és támogatása</strong>.</p><h3 class="sub"><span>6.2</span> Felsőoktatás: lépcsőfokok az MI korában</h3><ul><li><p><strong>Az alapkészségek megőrzése.</strong> A mérnöki, természet- és társadalomtudományi képzésben tudatosan meg kell tartani azokat a „gyalogos” munkaszakaszokat, amelyeken keresztül a hallgató megérti a módszert – különben később nem tudja megítélni, valid-e, amit az MI végigcsinált.</p></li><li><p><strong>Az értékelés átalakítása.</strong> Ha a házi feladatot és a szakdolgozatot az MI is meg tudja írni, akkor a szóbeli védés, a folyamatkövetés, a projektmunka és az MI-használat átlátható dokumentálása felértékelődik.</p></li><li><p><strong>MI minden szakon, és MI-szakok.</strong> Az MI-mesterképzések (BME, ELTE, Óbudai Egyetem, Debreceni Egyetem, Szegedi Tudományegyetem) és az első MI-alapszak mellett minden szakon szükséges a szakterület-specifikus MI-ismeret.</p></li><li><p><strong>Doktori képzés és kutatói integritás.</strong> A doktori iskoláknak világos szabályok kellenek az MI kutatási használatáról, a felelős szerzőségről és az adatvédelemről (pl. bírálandó dolgozatok, kéziratok csak helyben futó vagy szerződéssel védett modellekkel dolgozhatók fel).</p></li></ul><h3 class="sub"><span>6.3</span> Élethosszig tartó tanulás</h3><p>A közszféra és a vállalatok dolgozóinak tízezrei kapnak MI-asszisztenst; ez csak akkor hasznos, ha a felhasználók <em>értik</em> is, mire alkalmas. Az egyetemeknek és az Akadémiának szerepe van abban, hogy a képzések tudományosan megalapozottak, függetlenek és a magyar nyelvi-kulturális kontextusra szabottak legyenek. A kerekasztal gyakorlati üzenete egyszerű: <em>aki még nem kezdte el napi szinten használni ezeket az eszközöket, kezdje el</em> – néhány hétnyi tapasztalat többet ér minden előadásnál.</p></section>
+
+  <section class="chapter" id="f7">
+    <header class="ch-h reveal"><span class="ch-n">7</span><svg class="ico" viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><h2>Ajánlások</h2></header>
+    <p>Az ajánlások három címzetti körre tagolódnak. Mindegyik mellett feltüntetjük az elsődleges felelőst és a javasolt időtávot.</p>
+    <div class="filters" id="filters" role="group" aria-label="Szűrés címzett szerint">
+      <button class="on" data-f="all">Mind a tíz</button>
+      <button data-f="akademia">Az Akadémia számára</button>
+      <button data-f="politika">Tudomány- és innovációpolitika</button>
+      <button data-f="oktatas">Oktatás</button>
+    </div>
+    <div class="gantt reveal"><div class="g-row g-head"><span class="g-lbl"></span><div class="g-track g-years"><span>2027</span><span>2028</span><span>2029</span><span>2030</span></div></div><div class="g-row" data-g="akademia"><a class="g-lbl" href="#aj-1"><b>1</b> Akadémiai irányelv az MI felelős kutatási használatáról</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:25.00%;--d:70ms"></span></div></div><div class="g-row" data-g="akademia"><a class="g-lbl" href="#aj-2"><b>2</b> Állandó, interdiszciplináris MI Osztályközi Bizottság</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:25.00%;--d:140ms"></span></div></div><div class="g-row" data-g="akademia"><a class="g-lbl" href="#aj-3"><b>3</b> Magyar nyelvi és tudományos adatvagyon, mérési infrastruktúra</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:50.00%;--d:210ms"></span></div></div><div class="g-row" data-g="politika"><a class="g-lbl" href="#aj-4"><b>4</b> A számítási kapacitás mint kutatási infrastruktúra</a><div class="g-track"><span class="g-bar open" style="--l:0.00%;--w:100.00%;--d:280ms"></span></div></div><div class="g-row" data-g="politika"><a class="g-lbl" href="#aj-5"><b>5</b> Nemzetközi léptékű, kiszámítható finanszírozás</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:100.00%;--d:350ms"></span></div></div><div class="g-row" data-g="politika"><a class="g-lbl" href="#aj-6"><b>6</b> Bizonyítékalapú, kockázatarányos bevezetés kritikus rendszerekben</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:50.00%;--d:420ms"></span></div></div><div class="g-row" data-g="politika"><a class="g-lbl" href="#aj-7"><b>7</b> Alkalmazott MI a KKV-knak és az egészségügynek</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:75.00%;--d:490ms"></span></div></div><div class="g-row" data-g="oktatas"><a class="g-lbl" href="#aj-8"><b>8</b> MI-műveltség alapkompetenciaként, előbb a kritikus gondolkodás</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:75.00%;--d:560ms"></span></div></div><div class="g-row" data-g="oktatas"><a class="g-lbl" href="#aj-9"><b>9</b> Felsőoktatás: MI minden szakon, és a „lépcsőfokok” megőrzése</a><div class="g-track"><span class="g-bar open" style="--l:0.00%;--w:100.00%;--d:630ms"></span></div></div><div class="g-row" data-g="oktatas"><a class="g-lbl" href="#aj-10"><b>10</b> Doktori képzés és kutatói utánpótlás az MI korában</a><div class="g-track"><span class="g-bar" style="--l:0.00%;--w:50.00%;--d:700ms"></span></div></div></div>
+    <button class="toggle-all" id="toggleAll">Mindet kinyit</button>
+    <div id="recs"><article class="rec reveal" data-g="akademia" id="aj-1">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">1</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4z"/><path d="M20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/></svg><span class="rec-t">Akadémiai irányelv az MI felelős kutatási használatáról</span><span class="rec-when">2027</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Az MTA dolgozzon ki – a kutatóhálózattal és a doktori iskolákkal közösen – irányelvet az MI kutatási, publikációs, bírálati és pályázatértékelési használatáról: az MI-használat átlátható közzététele; az eredményekért való felelősség mindig emberé; bizalmas kéziratok, pályázatok, személyes adatok csak védett környezetben dolgozhatók fel; az MI által végzett értékelés nem helyettesítheti a szakértői döntést.</p><dl><dt>Vezető kulcsszereplő</dt><dd>MTA Elnöksége, Tudományetikai Bizottság</dd><dt>Javasolt időtáv</dt><dd>2027</dd></dl></div></div>
+</article><article class="rec reveal" data-g="akademia" id="aj-2">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">2</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="8" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M2 20v-1a6 6 0 0 1 12 0v1M14 20v-1a4.5 4.5 0 0 1 8 0v1"/></svg><span class="rec-t">Állandó, interdiszciplináris MI Osztályközi Bizottság</span><span class="rec-when">2027</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Az Akadémia hozzon létre osztályokon átívelő MI-fórumot, (műszaki, természet-, orvos- és társadalomtudományok), amely évente jelentést készít <em>„MI a magyar tudományban”</em> címmel, véleményezi a nemzeti tudományos és innovációs stratégia MI-vonatkozásait, és folytatja a nyilvános témanapokat.</p><dl><dt>Vezető kulcsszereplő</dt><dd>MTA Műszaki Tudományok Osztálya</dd><dt>Javasolt időtáv</dt><dd>2027</dd></dl></div></div>
+</article><article class="rec reveal" data-g="akademia" id="aj-3">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">3</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M9 3v2M6 5c1 4 4 7 8 8M12 5c-1 4-4 7-8 8"/><path d="M13 21l4-9 4 9M14.5 18h5"/></svg><span class="rec-t">Magyar nyelvi és tudományos adatvagyon, mérési infrastruktúra</span><span class="rec-when">2027–2028</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Az Akadémia – könyvtára és kutatóhálózati partnerei révén – segítse a magyar tudományos és kulturális szövegvagyon jogtiszta, FAIR-elvű megnyitását MI-kutatás céljára, és támogassa a magyar nyelvű és kulturális MI-képességek független mérését (pl. a HuGME értékelőrendszerrel <a class="cite" href="#ref-hugme" data-ref="hugme">[4]</a>). A magyar nyelvű MI-képességhez az Akadémia szerint nem egy nulláról épített saját alapmodell, hanem a nyílt modellek magyarra adaptálása, illetve a nagy laborok megfelelő magyar képességű modelljeihez való hozzáférés a célravezető út. A közpénzből támogatott MI modell-fejlesztéseknek és a nyelvet, kultúrát érintő MI-beszerzéseknek legyen feltétele a magyar nyelvi és kulturális teljesítmény független mérése. </p><dl><dt>Vezető kulcsszereplő</dt><dd>MTA Könyvtár és Információs Központ, nyelvtudományi műhelyek</dd><dt>Javasolt időtáv</dt><dd>2027–2028</dd></dl></div></div>
+</article><article class="rec reveal" data-g="politika" id="aj-4">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">4</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="18" height="7" rx="1.5"/><path d="M7 6.5h.01M7 17.5h.01M11 6.5h6M11 17.5h6"/></svg><span class="rec-t">A számítási kapacitás mint kutatási infrastruktúra</span><span class="rec-when">2027–2030+</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>A kutatók számára biztosítandó hozzáférés-alapú modell: egyszerű, gyors pályázással elérhető HPC- és <em>inferencia</em>- (token-)keret, élvonalbeli modellekhez való hozzáférés és helyben futtatható nyílt modellek. A tervezett hazai MI-kapacitás kutatási része legyen garantált és átlátható módon elosztott; a hazai kutatók aktívan vegyenek részt az AI Factory, AI Gigafactory és RAISE programokban.</p><dl><dt>Vezető kulcsszereplő</dt><dd>TTM, NKFIH, MTA kutatóhálózat</dd><dt>Javasolt időtáv</dt><dd>2027-től</dd></dl></div></div>
+</article><article class="rec reveal" data-g="politika" id="aj-5">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">5</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="9" cy="6" rx="6" ry="3"/><path d="M3 6v5c0 1.7 2.7 3 6 3s6-1.3 6-3V6"/><path d="M3 11v5c0 1.7 2.7 3 6 3 1.2 0 2.3-.2 3.2-.5"/><circle cx="17.5" cy="16.5" r="4.5"/></svg><span class="rec-t">Nemzetközi léptékű, kiszámítható finanszírozás</span><span class="rec-when">2027–2030</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>A lemaradás nagyságrendi skálán nő, ezért az MI-kutatás és -oktatás finanszírozását nem lineáris, hanem nemzetközi léptékű és több évre kiszámítható módon kell tervezni: a K+F-ráfordítás meghirdetett növelésén belül önálló MI-keret, nemzetközi MI-professzori székek, a hazai tehetségek megtartása és visszahívása.</p><dl><dt>Vezető kulcsszereplő</dt><dd>TTM, NKFIH</dd><dt>Javasolt időtáv</dt><dd>2027–2030</dd></dl></div></div>
+</article><article class="rec reveal" data-g="politika" id="aj-6">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">6</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18a8 8 0 1 1 16 0"/><path d="M12 18l4-6"/><circle cx="12" cy="18" r="1.3"/></svg><span class="rec-t">Bizonyítékalapú, kockázatarányos bevezetés kritikus rendszerekben</span><span class="rec-when">2027–2028</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Az ipari, egészségügyi, energetikai és hálózati MI-alkalmazásokhoz jöjjenek létre valós környezetű tesztelési és szabályozási homokozók (<em>regulatory sandbox</em>), amelyekben az autonómia szintje a bizonyítékokkal együtt nő; kötelező legyen a visszaállíthatóság és az emberi felügyelet. Az ipari minőségirányítás mintájára alakuljanak ki az MI-alapú rendszerek működési folyamatainak validálási és tanúsítási sémái, a hazai szakértői és akkreditációs kapacitással együtt.</p><dl><dt>Vezető kulcsszereplő</dt><dd>TTM, ágazati hatóságok</dd><dt>Javasolt időtáv</dt><dd>2027–2028 (az AI Act magas kockázatú szabályainak alkalmazása előtt)</dd></dl></div></div>
+</article><article class="rec reveal" data-g="politika" id="aj-7">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">7</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21V10l6 4V10l6 4V6l6-3v18z"/><path d="M7 18h2M12 18h2M17 18h2"/></svg><span class="rec-t">Alkalmazott MI a KKV-knak és az egészségügynek</span><span class="rec-when">2027–2029</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Tudásátadási program az egyetemi és akadémiai „szerszámosládák” (kipróbált, dokumentált, illeszthető MI-eszközök és katalógusok) iparba juttatására; az egészségügyben a bizonyítottan hatékony MI-támogatott eljárások (pl. távmonitorozás) finanszírozási befogadása és egy kutatásra alkalmas, strukturált klinikai adatinfrastruktúra kiépítése.</p><dl><dt>Vezető kulcsszereplő</dt><dd>TTM, EüM, NEAK, egyetemek</dd><dt>Javasolt időtáv</dt><dd>2027–2029</dd></dl></div></div>
+</article><article class="rec reveal" data-g="oktatas" id="aj-8">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">8</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l9 5-9 5-9-5z"/><path d="M5 10v7l7 4 7-4v-7"/></svg><span class="rec-t">MI-műveltség alapkompetenciaként, előbb a kritikus gondolkodás</span><span class="rec-when">2027–2029</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Az MI-műveltség épüljön be a Nemzeti alaptanterv átdolgozásába a meglévő tárgyakon keresztül; elsőként a forráskritika, a tényellenőrzés és a felelős használat. Kiemelt program a pedagógusok felkészítésére, tudományosan megalapozott, független tananyagokkal.</p><dl><dt>Vezető kulcsszereplő</dt><dd>OGYM, TTM, MTA Közoktatási Elnöki Bizottság</dd><dt>Javasolt időtáv</dt><dd>2027–2029</dd></dl></div></div>
+</article><article class="rec reveal" data-g="oktatas" id="aj-9">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">9</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M2 10h20L12 3z"/></svg><span class="rec-t">Felsőoktatás: MI minden szakon, és a „lépcsőfokok” megőrzése</span><span class="rec-when">2027–2030+</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>Minden alap- és mesterszakon jelenjen meg szakterület-specifikus MI-ismeret; az értékelési módszerek alkalmazkodjanak (szóbeli védés, folyamatkövetés, átlátható MI-használat), ugyanakkor a képzés tudatosan őrizze meg az alapkészségek MI nélküli elsajátításának szakaszait.</p><dl><dt>Vezető kulcsszereplő</dt><dd>egyetemek, Magyar Rektori Konferencia, MAB</dd><dt>Javasolt időtáv</dt><dd>2027-től</dd></dl></div></div>
+</article><article class="rec reveal" data-g="oktatas" id="aj-10">
+<button class="rec-h" aria-expanded="false"><span class="rec-n">10</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7 15h10"/></svg><span class="rec-t">Doktori képzés és kutatói utánpótlás az MI korában</span><span class="rec-when">2027–2028</span><span class="chev"></span></button>
+<div class="rec-b"><div><p>A doktori iskolák képzési tervében jelenjen meg a kutatói ágensekkel való munka módszertana, a kutatási integritás és a felelős szerzőség; a doktori kutatás értékelése a célkitűzés és az eredmények megértésének képességére összpontosítson.</p><dl><dt>Vezető kulcsszereplő</dt><dd>Országos Doktori Tanács, doktori iskolák, MTA</dd><dt>Javasolt időtáv</dt><dd>2027–2028</dd></dl></div></div>
+</article></div>
+  </section>
+
+  <section class="chapter" id="f8">
+    <header class="ch-h reveal"><span class="ch-n">8</span><svg class="ico" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/><circle cx="12" cy="12" r="3.2"/></svg><h2>Zárszó: MI-ért vagy MI-értünk?</h2></header>
+    <div class="reveal"><p>Amikor megjelent a fényképezőgép, a festők joggal érezhették, hogy egy kattintás elvégzi napok munkáját. A festészet mégsem szűnt meg, a fotográfia pedig maga is művészetté vált. A repülőgép sem csapkod a szárnyával, mégis messzebbre visz bármely madárnál – a biológus pedig ma is csodálattal figyeli a kolibrit.</p><p>A mesterséges intelligencia hasonló utat jár be: nem az embert utánozza, hanem új képességet ad. A témanap címében feltett kérdésre a résztvevők válasza egyértelmű volt: az MI akkor szolgál <em>minket</em>, ha a célokat, az értékeket és a felelősséget mi tartjuk a kezünkben, és ha a változásnak nem elszenvedői, hanem <strong>aktív alakítói</strong> vagyunk. Ehhez egyszerre kell felülről – kormányzati prioritással, kiszámítható forrásokkal – és alulról – az oktatásban, a kutatóhelyeken és a vállalkozásokban – cselekedni. A Magyar Tudományos Akadémia ebben a munkában független tudományos tanácsadóként, a párbeszéd fórumaként és a kutatói integritás őreként vállal szerepet.</p></div>
+    <div class="carousel reveal" id="car"><h4>a kerekasztal résztvevőinek üzenetei egy-egy mondatban</h4><figure class="q on"><blockquote>Az MI-műveltséget alapkompetenciává kell emelni az oktatásban, a kutatásban és a munkahelyeken.</blockquote><figcaption>Ligeti-Nagy Noémi</figcaption></figure><figure class="q"><blockquote>Az MI-kutatás és -oktatás infrastruktúráját nem szinten tartani, hanem nagyságrendekkel növelni kell.</blockquote><figcaption>Jelasity Márk</figcaption></figure><figure class="q"><blockquote>A kihívás jelentőségének politikai szintű felismerésére van szükség.</blockquote><figcaption>Tikk Domonkos</figcaption></figure><figure class="q"><blockquote>Mindenki kezdje el napi szinten használni ezeket az eszközöket.</blockquote><figcaption>Huszár Ferenc</figcaption></figure><figure class="q"><blockquote>A legfelső kormányzati szinten prioritássá kell tenni, a felsőoktatással és a startupokkal összhangban.</blockquote><figcaption>Csepeli György</figcaption></figure><div class="cdots"><button aria-label="1. üzenet" class="on"></button><button aria-label="2. üzenet"></button><button aria-label="3. üzenet"></button><button aria-label="4. üzenet"></button><button aria-label="5. üzenet"></button></div></div>
+  </section>
+</main>
+
+<section class="featured" id="kiemelt">
+  <h2 class="reveal">Kiemelt források</h2>
+  <div class="sub-t reveal">A témanap anyaga és az európai keretek egy kattintásra</div>
+  <div class="fgrid">
+    <a class="fcard f1 reveal" href="https://mta.hu/mta_hirei/mi-ert-vagy-mi-ertunk-avagy-mire-kepes-ma-valojaban-a-mesterseges-intelligencia-videon-a-magyar-tudomanyos-akademia-harmadik-temanapja-115732" target="_blank" rel="noopener" style="--d:0ms">
+      <div class="top"><span class="tag">[1]</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="15" height="16" rx="1.5"/><path d="M18 8h3v10a2 2 0 0 1-2 2M6 8h9M6 12h9M6 16h6"/></svg></div>
+      <div class="bd"><h3>MTA: MI-ért vagy MI-értünk?</h3><p>Az Akadémia beszámolója a harmadik témanapról, videóval és az előadók összefoglalóival.</p><span class="go">Cikk megnyitása az mta.hu-n <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </a>
+    <div class="fcard f2 reveal" id="ytCard" style="--d:120ms">
+      <div class="top"><span class="tag">[2]</span><button class="yt" id="ytBtn" aria-label="A témanap felvételének lejátszása"><span class="pbtn"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg></span></button></div>
+      <div class="bd"><h3>A témanap teljes felvétele</h3><p>Előadások és kerekasztal-beszélgetés, MTA székház, 2026. október 7. (kb. 3 óra 12 perc)</p><a class="go" href="https://www.youtube.com/watch?v=bnIealknfgs" target="_blank" rel="noopener">Megnyitás a YouTube-on <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></div>
+    </div>
+    <a class="fcard f3 reveal" href="https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/our-digital-future/european-ai-science-strategy_en" target="_blank" rel="noopener" style="--d:240ms">
+      <div class="top"><span class="tag">[15]</span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M18.00 12.00l.01 0"/><path d="M17.20 15.00l.01 0"/><path d="M15.00 17.20l.01 0"/><path d="M12.00 18.00l.01 0"/><path d="M9.00 17.20l.01 0"/><path d="M6.80 15.00l.01 0"/><path d="M6.00 12.00l.01 0"/><path d="M6.80 9.00l.01 0"/><path d="M9.00 6.80l.01 0"/><path d="M12.00 6.00l.01 0"/><path d="M15.00 6.80l.01 0"/><path d="M17.20 9.00l.01 0"/></svg></div>
+      <div class="bd"><h3>RAISE – európai stratégia az MI tudományos alkalmazásáról</h3><p>Resource for AI Science in Europe: számítási kapacitás, adat, tehetség és finanszírozás egy virtuális intézményben; mellette az Apply AI stratégia.</p><span class="go">Az Európai Bizottság oldala <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></div>
+    </a>
+  </div>
+</section>
+
+<section class="refs" id="forrasok">
+  <h2>Források</h2>
+  <ol><li id="ref-mtahir"><span class="rn">[1]</span> MTA: <em>MI-ért vagy MI-értünk? – Videón a Magyar Tudományos Akadémia harmadik témanapja.</em> <a href="https://mta.hu/mta_hirei/mi-ert-vagy-mi-ertunk-avagy-mire-kepes-ma-valojaban-a-mesterseges-intelligencia-videon-a-magyar-tudomanyos-akademia-harmadik-temanapja-115732" target="_blank" rel="noopener">https://mta.hu/mta_hirei/mi-ert-vagy-mi-ertunk-avagy-mire-kepes-ma-valojaban-a-mesterseges-intelligencia-videon-a-magyar-tudomanyos-akademia-harmadik-temanapja-115732</a></li><li id="ref-temanap"><span class="rn">[2]</span> A témanap felvétele: <a href="https://www.youtube.com/watch?v=bnIealknfgs" target="_blank" rel="noopener">https://www.youtube.com/watch?v=bnIealknfgs</a></li><li id="ref-hte"><span class="rn">[3]</span> HTE: <em>AI Hungary Manifesto</em>, Budapest, 2026. május 15. <a href="https://hte.hu/hu/web/aihungary2026/ai-manifesto" target="_blank" rel="noopener">https://hte.hu/hu/web/aihungary2026/ai-manifesto</a></li><li id="ref-hugme"><span class="rn">[4]</span> HuGME – magyar nyelvi és kulturális MI-értékelő rendszer. <a href="https://hugme.nytud.hu/" target="_blank" rel="noopener">https://hugme.nytud.hu/</a></li><li id="ref-cnsm"><span class="rn">[5]</span> Varga P., Carrascal D., Galán-Jiménez J., Rojas E., Esteve Rothenberg C.: Beyond the AI-Written Paper: Lessons for Responsible Research from an AI-Only Conference Track (IEEE CNSM 2026). arXiv:2612.20152, 2026. <a href="https://arxiv.org/abs/2612.20152" target="_blank" rel="noopener">https://arxiv.org/abs/2612.20152</a></li><li id="ref-varga-olaszi"><span class="rn">[6]</span> Varga P., Olaszi P.: Machine Learning in Industry 5.0. <em>Infocommunications Journal</em>, 18(SI), 5–24, 2026. <a href="https://real.mtak.hu/248927/" target="_blank" rel="noopener">https://real.mtak.hu/248927/</a></li><li id="ref-varga-ipar"><span class="rn">[7]</span> Varga P.: Mesterséges intelligencia az iparban (A jövő informatikája, MTA, 2026): <a href="https://www.youtube.com/watch?v=9Jf3x4brIto" target="_blank" rel="noopener">https://www.youtube.com/watch?v=9Jf3x4brIto</a></li><li id="ref-bogyi"><span class="rn">[8]</span> Bogyi P., Vamos M., Bari Z., et al.: Association of Remote Monitoring With Survival in Heart Failure Patients Undergoing Cardiac Resynchronization Therapy. <em>J. Med. Internet Res.</em>, 21(7):e14142, 2019.</li><li id="ref-tokodi"><span class="rn">[9]</span> Tokodi M., Schwertner W. R., Kovács A., et al.: Machine learning-based mortality prediction of patients undergoing cardiac resynchronization therapy: the SEMMELWEIS-CRT score. <em>European Heart Journal</em>, 41(18):1747–1756, 2020. <a href="https://doi.org/10.1093/eurheartj/ehz902" target="_blank" rel="noopener">https://doi.org/10.1093/eurheartj/ehz902</a></li><li id="ref-varga-halozat"><span class="rn">[10]</span> Varga P.: Alkalmazott MI a hálózat- és szolgáltatásmenedzsmentben (A jövő távközlési megoldásai, MTA, 2026): <a href="https://www.youtube.com/watch?v=rJeBC2319zc" target="_blank" rel="noopener">https://www.youtube.com/watch?v=rJeBC2319zc</a></li><li id="ref-strategia"><span class="rn">[11]</span> Magyarország Mesterséges Intelligencia Stratégiája 2025–2030. Kormány, 2025.</li><li id="ref-korm1405"><span class="rn">[12]</span> 1405/2025. (XI. 4.) Korm. határozat a mesterséges intelligencia oktatásba történő integrálásáról. Magyar Közlöny, 2025.</li><li id="ref-ttm"><span class="rn">[13]</span> Tudományos és Technológiai Minisztérium: Digitális Magyarország 2030; MI-program és tudomány- és innovációpolitikai bejelentések (2026). <a href="https://hirlevel.egov.hu/category/tudomany/" target="_blank" rel="noopener">https://hirlevel.egov.hu/category/tudomany/</a></li><li id="ref-aiact"><span class="rn">[14]</span> Az Európai Parlament és a Tanács (EU) 2024/1689 rendelete (MI-rendelet) és a „Digital Omnibus on AI” módosítás (2026).</li><li id="ref-euapply"><span class="rn">[15]</span> Európai Bizottság: <em>Apply AI Strategy</em> és <em>European Strategy for AI in Science</em> (RAISE), 2025. <a href="https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/our-digital-future/european-ai-science-strategy_en" target="_blank" rel="noopener">https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/our-digital-future/european-ai-science-strategy_en</a></li></ol>
+</section>
+
+<section class="app" id="program">
+  <h2>A témanap programja</h2>
+  <p style="font-family:var(--sans);font-size:15.5px"><b>MI-ért vagy MI-értünk? Tudomány, kutatás, innováció és a mesterséges intelligencia</b><br>MTA székháza, Nagyterem, 2026. október 7. Megnyitó: Imre Sándor, az MTA Műszaki Tudományok Osztályának elnöke. Levezető elnök és moderátor: Varga Pál (BME VIK).</p>
+  <table class="prog-t">
+    <tr><th>Előadó</th><th>Előadás</th></tr>
+    <tr><td>Prószéky Gábor (NYTK)</td><td>Mi történt a nagy nyelvmodellekkel az utóbbi 1–2 évben?</td></tr>
+    <tr><td>Benczúr András (SZTAKI)</td><td>AI4Science – mesterséges intelligencia, kutatóágensek a tudományban</td></tr>
+    <tr><td>Németh Géza (BME)</td><td>Beszédtechnológia az AI korában</td></tr>
+    <tr><td>Kosztin Annamária (SE)</td><td>Az AI szerepe a kardiológiai betegek kimenetelének predikciójában</td></tr>
+    <tr><td>Horváth Gábor (BME)</td><td>Anomáliadetektálás – élet a nagy nyelvi modelleken túl</td></tr>
+    <tr><td>Monostori László (SZTAKI)</td><td>Az intelligens gyártás paradigma fejlődési íve</td></tr>
+    <tr><td>Kerekasztal: Kutatás és innováció az AI korában</td><td>Ligeti-Nagy Noémi (ELTE NYTK), Jelasity Márk (SZTE), Tikk Domonkos (Gravity R&amp;D), Huszár Ferenc (Reasonable), Csepeli György (ELTE TÁTK); moderátor: Varga Pál</td></tr>
+  </table>
+</section>
+
+<footer><canvas id="sparks2"></canvas><div class="ft-in"><svg class="logo-foot" viewBox="0 0 263 51" role="img" aria-label="Magyar Tudományos Akadémia" fill="currentColor"><path d="M56.2827 3.35492V2.02033H41.849L32.8973 34.3843L23.5987 2.02033H9.16497V3.35492C11.4549 3.35492 12.7734 3.35492 13.6061 3.68857V40.7237C13.6061 47.1965 12.1489 48.9982 6.875 48.9982V50.3328H21.7251V48.9982C16.4512 48.9982 14.994 47.1965 14.994 40.7237V5.15663C15.2715 5.7572 15.4797 6.62469 15.8267 7.7591L28.3174 51.0001H29.6359L42.3348 5.49028V44.594C42.3348 48.9982 42.3348 48.9982 36.367 48.9982V50.3328H56.2827V48.9982C50.8701 48.9982 50.8701 48.9982 50.8701 44.594V7.7591C50.8701 3.35492 50.8701 3.35492 56.2827 3.35492Z" />
+<path d="M63.9772 50.3328H91.9425V48.9982C82.2275 48.9982 82.2275 48.9982 82.2275 44.594V7.7591C82.2275 3.35492 82.2275 3.35492 85.6278 3.35492C90.9016 3.35492 95.6898 11.496 95.6898 23.3739H96.9388V2.02033H58.9115V23.3739H60.23C60.23 11.496 65.0181 3.35492 70.292 3.35492C73.6922 3.35492 73.6922 3.35492 73.6922 7.7591V44.594C73.6922 48.9982 73.6922 48.9982 63.9772 48.9982V50.3328Z" />
+<path d="M127.539 44.4605L112.758 1.35303H111.37L97.0057 43.86C95.7566 47.5968 93.7443 48.9982 89.997 48.9982V50.3328H104.431V48.9982C98.9487 48.9982 97.2139 47.6636 98.3936 44.1269L100.614 37.3872H115.95L117.893 43.2594C119.42 47.9305 118.379 48.9982 112.758 48.9982V50.3328H134.478V48.9982C129.065 48.9314 129.065 48.9314 127.539 44.4605ZM101.1 36.0526L108.317 14.3654L115.534 36.0526H101.1Z" />
+<path d="M145.139 15H143.532V2.89201H145.139L149.309 13.0741L153.479 2.89201H155.121V15H153.513V10.2104C153.513 7.94957 153.53 7.12897 153.613 6.27488L150.08 15H148.539L145.022 6.30837C145.106 6.89451 145.139 8.13378 145.139 9.82522V15ZM158.107 15H156.399L160.82 2.89201H162.646L167.084 15H165.359L164.27 11.9856H159.179L158.107 15ZM161.524 5.50452L159.682 10.5621H163.785L161.926 5.50452C161.842 5.27007 161.758 4.98537 161.725 4.80115C161.691 4.96862 161.608 5.25332 161.524 5.50452ZM173.01 4.23176C170.398 4.23176 168.823 6.15765 168.823 9.02137C168.823 11.9521 170.532 13.6435 173.027 13.6435C175.087 13.6435 176.745 12.5885 176.745 10.1434V9.79172H172.692V8.33474H178.285V15.0167H176.912L176.795 13.3756C176.142 14.4306 174.668 15.201 172.893 15.201C169.46 15.201 167.099 12.7224 167.099 8.98787C167.099 5.30356 169.477 2.69105 173.044 2.69105C175.69 2.69105 177.75 4.21501 178.151 6.54283H176.41C175.958 5.00212 174.618 4.23176 173.01 4.23176ZM182.499 10.0764L178.396 2.89201H180.238L182.934 7.73186C183.102 8.01655 183.202 8.25101 183.336 8.53571C183.487 8.23426 183.52 8.13378 183.738 7.73186L186.417 2.89201H188.209L184.14 10.0764V15H182.499V10.0764ZM188.748 15H187.04L191.461 2.89201H193.287L197.725 15H196L194.911 11.9856H189.82L188.748 15ZM192.165 5.50452L190.322 10.5621H194.425L192.567 5.50452C192.483 5.27007 192.399 4.98537 192.366 4.80115C192.332 4.96862 192.248 5.25332 192.165 5.50452ZM200.64 15H198.999V2.89201H203.571C206.167 2.89201 207.708 4.26525 207.708 6.52608C207.708 8.20077 206.87 9.40654 205.363 9.8922L207.825 15H205.999L203.739 10.2104H200.64V15ZM200.64 4.36574V8.75342H203.588C205.112 8.75342 205.983 7.93282 205.983 6.54283C205.983 5.13609 205.078 4.36574 203.571 4.36574H200.64ZM142.359 22.3992V20.892H151.286V22.3992H147.651V33H146.01V22.3992H142.359ZM152.517 28.6961V20.892H154.158V28.5956C154.158 30.5382 155.23 31.61 157.156 31.61C159.065 31.61 160.12 30.5215 160.12 28.5956V20.892H161.778V28.6961C161.778 31.476 160.003 33.201 157.156 33.201C154.292 33.201 152.517 31.4928 152.517 28.6961ZM168.174 33H164.172V20.892H168.107C171.724 20.892 174.169 23.3371 174.169 26.9544C174.169 30.555 171.758 33 168.174 33ZM167.99 22.3992H165.813V31.476H168.057C170.753 31.476 172.461 29.7344 172.461 26.9544C172.461 24.1409 170.753 22.3992 167.99 22.3992ZM186.842 26.9376C186.842 30.6219 184.43 33.201 180.997 33.201C177.58 33.201 175.202 30.6219 175.202 26.9376C175.202 23.2701 177.597 20.6743 181.014 20.6743C184.447 20.6743 186.842 23.2533 186.842 26.9376ZM185.117 26.9376C185.117 24.1242 183.475 22.2653 181.014 22.2653C178.552 22.2653 176.927 24.1242 176.927 26.9376C176.927 29.7511 178.552 31.6268 181.014 31.6268C183.475 31.6268 185.117 29.7344 185.117 26.9376ZM190.213 33H188.606V20.892H190.213L194.383 31.0741L198.553 20.892H200.195V33H198.587V28.2104C198.587 25.9496 198.604 25.129 198.687 24.2749L195.154 33H193.613L190.096 24.3084C190.18 24.8945 190.213 26.1338 190.213 27.8252V33ZM208.892 17.7771L207.452 20.0044H206.229L207.368 17.7771H208.892ZM203.181 33H201.473L205.894 20.892H207.72L212.158 33H210.433L209.344 29.9856H204.253L203.181 33ZM206.598 23.5045L204.756 28.5621H208.859L207 23.5045C206.916 23.2701 206.832 22.9854 206.799 22.8012C206.765 22.9686 206.681 23.2533 206.598 23.5045ZM215.073 33H213.432V20.892H215.073L221.27 30.2535V20.892H222.911V33H221.27L215.073 23.6385V33ZM228.26 28.0764L224.157 20.892H225.999L228.695 25.7319C228.862 26.0166 228.963 26.251 229.097 26.5357C229.248 26.2343 229.281 26.1338 229.499 25.7319L232.178 20.892H233.97L229.901 28.0764V33H228.26V28.0764ZM245.269 26.9376C245.269 30.6219 242.858 33.201 239.424 33.201C236.008 33.201 233.63 30.6219 233.63 26.9376C233.63 23.2701 236.025 20.6743 239.441 20.6743C242.874 20.6743 245.269 23.2533 245.269 26.9376ZM243.544 26.9376C243.544 24.1242 241.903 22.2653 239.441 22.2653C236.979 22.2653 235.355 24.1242 235.355 26.9376C235.355 29.7511 236.979 31.6268 239.441 31.6268C241.903 31.6268 243.544 29.7344 243.544 26.9376ZM246.33 24.1577C246.33 22.081 248.005 20.6743 250.5 20.6743C252.811 20.6743 254.301 21.9638 254.435 24.0572H252.777C252.694 22.8514 251.84 22.148 250.483 22.148C248.959 22.148 247.971 22.9184 247.971 24.1074C247.971 25.0787 248.524 25.6649 249.663 25.9328L251.655 26.4017C253.632 26.8539 254.636 27.9257 254.636 29.6339C254.636 31.811 252.945 33.201 250.366 33.201C247.904 33.201 246.263 31.9115 246.162 29.8348H247.837C247.871 30.9904 248.842 31.7272 250.366 31.7272C251.974 31.7272 252.995 30.9736 252.995 29.7679C252.995 28.8133 252.476 28.2104 251.32 27.9424L249.328 27.4903C247.351 27.0381 246.33 25.8993 246.33 24.1577ZM144.034 51H142.326L146.747 38.892H148.573L153.01 51H151.286L150.197 47.9856H145.106L144.034 51ZM147.451 41.5045L145.608 46.5621H149.711L147.852 41.5045C147.769 41.2701 147.685 40.9854 147.651 40.8012C147.618 40.9686 147.534 41.2533 147.451 41.5045ZM155.926 38.892V45.7582L161.319 38.892H163.278L159.225 44.0333L163.345 51H161.436L158.137 45.4233L155.926 48.22V51H154.285V38.892H155.926ZM165.214 51H163.506L167.927 38.892H169.752L174.19 51H172.465L171.377 47.9856H166.286L165.214 51ZM168.63 41.5045L166.788 46.5621H170.891L169.032 41.5045C168.948 41.2701 168.865 40.9854 168.831 40.8012C168.798 40.9686 168.714 41.2533 168.63 41.5045ZM179.467 51H175.465V38.892H179.4C183.017 38.892 185.463 41.3371 185.463 44.9544C185.463 48.555 183.051 51 179.467 51ZM179.283 40.3992H177.106V49.476H179.35C182.046 49.476 183.754 47.7344 183.754 44.9544C183.754 42.1409 182.046 40.3992 179.283 40.3992ZM192.926 35.7771L191.469 38.0044H190.263L191.386 35.7771H192.926ZM194.601 51H187.216V38.892H194.601V40.3992H188.857V44.184H194.032V45.641H188.857V49.476H194.601V51ZM198.252 51H196.644V38.892H198.252L202.422 49.0741L206.592 38.892H208.233V51H206.625V46.2104C206.625 43.9496 206.642 43.129 206.726 42.2749L203.192 51H201.651L198.135 42.3084C198.218 42.8945 198.252 44.1338 198.252 45.8252V51ZM212.359 38.892V51H210.717V38.892H212.359ZM215.35 51H213.641L218.063 38.892H219.888L224.326 51H222.601L221.512 47.9856H216.421L215.35 51ZM218.766 41.5045L216.924 46.5621H221.027L219.168 41.5045C219.084 41.2701 219 40.9854 218.967 40.8012C218.933 40.9686 218.85 41.2533 218.766 41.5045Z" /></svg><span>Magyar Tudományos Akadémia · Fehér könyv – Mesterséges intelligencia · Tervezet v0.6 · 2026. december</span></div></footer>
+
+<script>
+(function(){
+const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const REFS = {"mtahir": "[1] MTA: MI-ért vagy MI-értünk? – Videón a Magyar Tudományos Akadémia harmadik témanapja. https://mta.hu/mta_hirei/mi-ert-vagy-mi-ertunk-avagy-mire-kepes-ma-valojaban-a-mesterseges-intelligencia-videon-a-magyar-tudomanyos-akademia-harmadik-temanapja-115732", "temanap": "[2] A témanap felvétele: https://www.youtube.com/watch?v=bnIealknfgs", "hte": "[3] HTE: AI Hungary Manifesto, Budapest, 2026. május 15. https://hte.hu/hu/web/aihungary2026/ai-manifesto", "hugme": "[4] HuGME – magyar nyelvi és kulturális MI-értékelő rendszer. https://hugme.nytud.hu/", "cnsm": "[5] Varga P., Carrascal D., Galán-Jiménez J., Rojas E., Esteve Rothenberg C.: Beyond the AI-Written Paper: Lessons for Responsible Research from an AI-Only Conference Track (IEEE CNSM 2026). arXiv:2612.20152, 2026. https://arxiv.org/abs/2612.20152", "varga-olaszi": "[6] Varga P., Olaszi P.: Machine Learning in Industry 5.0. Infocommunications Journal, 18(SI), 5–24, 2026. https://real.mtak.hu/248927/", "varga-ipar": "[7] Varga P.: Mesterséges intelligencia az iparban (A jövő informatikája, MTA, 2026): https://www.youtube.com/watch?v=9Jf3x4brIto", "bogyi": "[8] Bogyi P., Vamos M., Bari Z., et al.: Association of Remote Monitoring With Survival in Heart Failure Patients Undergoing Cardiac Resynchronization Therapy. J. Med. Internet Res., 21(7):e14142, 2019.", "tokodi": "[9] Tokodi M., Schwertner W. R., Kovács A., et al.: Machine learning-based mortality prediction of patients undergoing cardiac resynchronization therapy: the SEMMELWEIS-CRT score. European Heart Journal, 41(18):1747–1756, 2020. https://doi.org/10.1093/eurheartj/ehz902", "varga-halozat": "[10] Varga P.: Alkalmazott MI a hálózat- és szolgáltatásmenedzsmentben (A jövő távközlési megoldásai, MTA, 2026): https://www.youtube.com/watch?v=rJeBC2319zc", "strategia": "[11] Magyarország Mesterséges Intelligencia Stratégiája 2025–2030. Kormány, 2025.", "korm1405": "[12] 1405/2025. (XI. 4.) Korm. határozat a mesterséges intelligencia oktatásba történő integrálásáról. Magyar Közlöny, 2025.", "ttm": "[13] Tudományos és Technológiai Minisztérium: Digitális Magyarország 2030; MI-program és tudomány- és innovációpolitikai bejelentések (2026). https://hirlevel.egov.hu/category/tudomany/", "aiact": "[14] Az Európai Parlament és a Tanács (EU) 2024/1689 rendelete (MI-rendelet) és a „Digital Omnibus on AI” módosítás (2026).", "euapply": "[15] Európai Bizottság: Apply AI Strategy és European Strategy for AI in Science (RAISE), 2025. https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/our-digital-future/european-ai-science-strategy_en"};
+
+/* ---------- izzó logó: rózsaszín szikrák (címlap és lábléc) ---------- */
+const hero = document.querySelector('.hero');
+const sprite = document.createElement('canvas'); sprite.width = sprite.height = 32;
+(function(){ const g = sprite.getContext('2d'), gr = g.createRadialGradient(16,16,0,16,16,16);
+  gr.addColorStop(0,'rgba(255,240,243,1)'); gr.addColorStop(.3,'rgba(255,182,196,.9)');
+  gr.addColorStop(.65,'rgba(255,140,165,.3)'); gr.addColorStop(1,'rgba(255,140,165,0)');
+  g.fillStyle = gr; g.fillRect(0,0,32,32); })();
+function Sparks(host, cv, logoSvg, opt){
+  const ctx = cv.getContext('2d');
+  let W, H, DPR, pts = [], parts = [], mouse = {x:-1e4, y:-1e4}, visible = false, nodes = [], edges = [], pulses = [];
+  function sampleLogo(){
+    const r = logoSvg.getBoundingClientRect(), hr = host.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    const svg = new XMLSerializer().serializeToString(logoSvg).replace('fill="currentColor"', 'fill="#fff"');
+    const img = new Image();
+    img.onload = () => {
+      const oc = document.createElement('canvas'); oc.width = w; oc.height = h;
+      const o = oc.getContext('2d'); o.drawImage(img, 0, 0, w, h);
+      const d = o.getImageData(0, 0, w, h).data; pts = [];
+      for (let y = 0; y < h; y += 2) for (let x = 0; x < w; x += 2)
+        if (d[(y*w + x)*4 + 3] > 140) pts.push([r.left - hr.left + x, r.top - hr.top + y]);
+    };
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+  function buildNet(){
+    nodes = []; edges = []; pulses = [];
+    if (!opt.net || W < 900) return;
+    let s = 11; const r = () => (s = (s*16807) % 2147483647)/2147483647;
+    const x0 = W*.62, x1 = W*.97, y0 = H*.12, y1 = H*.88;
+    for (let i = 0; i < 30; i++) nodes.push({x:x0 + r()*(x1 - x0), y:y0 + r()*(y1 - y0), p:r()*6.28});
+    nodes.forEach((a, i) => nodes.forEach((b, j) => { if (j > i && Math.hypot(a.x - b.x, a.y - b.y) < W*.11) edges.push([i, j]); }));
+  }
+  function drawNet(){
+    if (!nodes.length) return;
+    const t = performance.now()/1000;
+    ctx.lineWidth = 1; ctx.strokeStyle = 'rgba(255,225,230,.13)';
+    edges.forEach(([i, j]) => { const a = nodes[i], b = nodes[j]; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); });
+    nodes.forEach(n => { const k = .5 + .5*Math.sin(t*1.3 + n.p); ctx.globalAlpha = .25 + .45*k; const s = 3 + 3*k; ctx.drawImage(sprite, n.x - s, n.y - s, s*2, s*2); });
+    if (edges.length && Math.random() < .06) { const e = edges[(Math.random()*edges.length)|0]; pulses.push({e:Math.random() < .5 ? e : [e[1], e[0]], k:0}); }
+    for (let i = pulses.length - 1; i >= 0; i--){ const p = pulses[i]; p.k += .012; if (p.k >= 1){ pulses.splice(i, 1); continue; }
+      const a = nodes[p.e[0]], b = nodes[p.e[1]], x = a.x + (b.x - a.x)*p.k, y = a.y + (b.y - a.y)*p.k;
+      ctx.globalAlpha = Math.sin(Math.PI*p.k); ctx.drawImage(sprite, x - 6, y - 6, 12, 12); }
+    ctx.globalAlpha = 1;
+  }
+  function resize(){
+    DPR = Math.min(2, devicePixelRatio || 1);
+    W = host.clientWidth; H = host.clientHeight;
+    cv.width = W*DPR; cv.height = H*DPR; ctx.setTransform(DPR,0,0,DPR,0,0);
+    sampleLogo(); buildNet();
+  }
+  function spawn(){
+    if (!pts.length) return;
+    const p = pts[(Math.random()*pts.length)|0], a = Math.random()*Math.PI*2, s = .15 + Math.random()*.55;
+    parts.push({x:p[0], y:p[1], vx:Math.cos(a)*s*.6 + .12 + Math.random()*.35, vy:(-(.25 + Math.random()*.7) + Math.sin(a)*s*.3)*opt.speed,
+      life:0, max:(140 + Math.random()*260)*opt.life, r:(2 + Math.random()*6)*opt.size, tw:Math.random()*6.28});
+  }
+  function tick(){
+    if (visible){
+      ctx.clearRect(0,0,W,H);
+      const n = W < 700 ? Math.ceil(opt.rate/2) : opt.rate;
+      for (let i = 0; i < n; i++) if (parts.length < opt.max) spawn();
+      drawNet();
+      for (let i = parts.length - 1; i >= 0; i--){
+        const q = parts[i]; q.life++;
+        q.vx += (Math.random() - .5)*.03; q.vy -= .002*opt.speed;
+        const dx = q.x - mouse.x, dy = q.y - mouse.y, d2 = dx*dx + dy*dy;
+        if (d2 < 14000){ const f = (14000 - d2)/14000*.35, d = Math.sqrt(d2) || 1; q.vx += dx/d*f; q.vy += dy/d*f; }
+        q.vx *= .992; q.vy *= .992; q.x += q.vx; q.y += q.vy;
+        const t = q.life/q.max; if (t >= 1 || q.y < -20){ parts.splice(i,1); continue; }
+        const al = Math.sin(Math.PI*t) * (.55 + .45*Math.sin(q.tw + q.life*.08));
+        ctx.globalAlpha = Math.max(0, al); const s = q.r*(1 - t*.4);
+        ctx.drawImage(sprite, q.x - s, q.y - s, s*2, s*2);
+      }
+      ctx.globalAlpha = 1;
+    }
+    requestAnimationFrame(tick);
+  }
+  addEventListener('resize', resize);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(resize);
+  resize(); requestAnimationFrame(tick);
+  host.addEventListener('pointermove', e => { const r = host.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+  host.addEventListener('pointerleave', () => { mouse.x = mouse.y = -1e4; });
+  new IntersectionObserver(es => { visible = es[0].isIntersecting; if (visible) resize(); }).observe(host);
+}
+if (!RM){
+  Sparks(hero, document.getElementById('sparks'), document.querySelector('.logo-hero'), {net:true, rate:4, max:900, speed:1, life:1, size:1});
+  const ft = document.querySelector('footer');
+  Sparks(ft, document.getElementById('sparks2'), document.querySelector('.logo-foot'), {net:false, rate:2, max:260, speed:.55, life:.75, size:.7});
+}
+
+
+/* ---------- izzó fejezetszámok ---------- */
+if (!RM){
+  const live = new Set();
+  const cio = new IntersectionObserver(es => es.forEach(e => e.isIntersecting ? live.add(e.target) : live.delete(e.target)));
+  document.querySelectorAll('.ch-n').forEach(n => cio.observe(n));
+  setInterval(() => live.forEach(n => {
+    if (Math.random() < .35) return;
+    const s = document.createElement('span'); s.className = 'chs';
+    const w = n.offsetWidth, h = n.offsetHeight;
+    s.style.left = (Math.random()*w - 2) + 'px'; s.style.top = (Math.random()*h*.6 - 2) + 'px';
+    s.style.setProperty('--dx', ((Math.random() - .3)*30) + 'px'); s.style.setProperty('--dy', (-24 - Math.random()*40) + 'px');
+    s.style.setProperty('--t', (1.6 + Math.random()*1.6) + 's');
+    const sz = 3 + Math.random()*5; s.style.width = s.style.height = sz + 'px';
+    n.appendChild(s); setTimeout(() => s.remove(), 3400);
+  }), 160);
+}
+
+/* ---------- görgetés: haladás, fejléc, tartalomjegyzék ---------- */
+const prog = document.getElementById('prog'), hdr = document.getElementById('hdr'), toc = document.getElementById('toc');
+const tocLinks = [...toc.querySelectorAll('a')], secs = tocLinks.map(a => document.getElementById(a.dataset.sec));
+function onScroll(){
+  const h = document.documentElement, y = h.scrollTop;
+  prog.style.width = (y/(h.scrollHeight - h.clientHeight)*100) + '%';
+  const past = y > hero.offsetHeight - 80; hdr.classList.toggle('show', past); toc.classList.toggle('show', past);
+  let cur = 0; secs.forEach((s, i) => { if (s && s.getBoundingClientRect().top < innerHeight*.35) cur = i; });
+  tocLinks.forEach((a, i) => a.classList.toggle('on', i === cur && past));
+}
+addEventListener('scroll', onScroll, {passive:true}); onScroll();
+
+/* ---------- megjelenés, számlálók ---------- */
+function countUp(el){
+  if (el.dataset.txt) return;
+  const to = +el.dataset.to, pre = el.dataset.pre || '', suf = el.dataset.suf || '';
+  if (RM){ el.textContent = pre + to + suf; return; }
+  const t0 = performance.now(), dur = 1400;
+  (function f(t){ const k = Math.min(1, (t - t0)/dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = pre + Math.round(to*e).toLocaleString('hu-HU') + suf; if (k < 1) requestAnimationFrame(f); })(t0);
+}
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return; const el = e.target; el.classList.add('in'); io.unobserve(el);
+  el.querySelectorAll('.num').forEach(countUp);
+  if (el.classList.contains('runs')) runRuns(el);
+  if (el.classList.contains('ctx')) { const sh = el.querySelector('.shelf');
+    for (let i = 0; i < 40; i++){ const b = document.createElement('i'); sh.appendChild(b); setTimeout(() => b.classList.add('v'), RM ? 0 : 300 + i*40); } }
+}), {threshold:.18});
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+/* ---------- 180 futtatás ---------- */
+const grid = document.querySelector('.runs-grid');
+if (grid){
+  let seed = 7; const rnd = () => (seed = (seed*16807) % 2147483647)/2147483647;
+  const ok = new Set(); while (ok.size < 60) ok.add((rnd()*180)|0);
+  for (let i = 0; i < 180; i++){ const d = document.createElement('i'); d.title = (i+1) + '. futtatás: ' + (ok.has(i) ? 'javulás' : 'nincs javulás'); if (ok.has(i)) d.className = 'ok'; grid.appendChild(d); }
+  const sum = document.createElement('div'); sum.className = 'runs-sum'; sum.innerHTML = '<b>0</b> / 180 futtatás hozott javulást'; grid.after(sum);
+}
+function runRuns(el){
+  const dots = [...el.querySelectorAll('.runs-grid i')], b = el.querySelector('.runs-sum b'); let c = 0;
+  dots.forEach((d, i) => setTimeout(() => { d.classList.add('v'); if (d.classList.contains('ok')) b.textContent = ++c; }, RM ? 0 : i*14));
+}
+
+/* ---------- autonómia-létra ---------- */
+const lvl = document.getElementById('lvl');
+if (lvl){
+  const right = [12, 30, 50, 75, 100], ev = [92, 75, 52, 26, 10];
+  const gates = [['Kockázati kapu: nyitva', ''], ['Kockázati kapu: nyitva', ''], ['Kockázati kapu: emberi döntés kell', 'warn'],
+                 ['Kockázati kapu: zöld gomb csak számonkérhető embernél', 'warn'], ['Kockázati kapu: ma még nincs elég bizonyíték', 'stop']];
+  const steps = document.querySelectorAll('.ladder-steps span'), g = document.getElementById('gate');
+  const upd = () => { const v = +lvl.value;
+    document.getElementById('b-right').style.width = right[v] + '%'; document.getElementById('b-ev').style.width = ev[v] + '%';
+    steps.forEach((s, i) => s.classList.toggle('on', i === v)); g.textContent = gates[v][0]; g.className = 'gate ' + gates[v][1]; };
+  lvl.addEventListener('input', upd); upd();
+}
+
+/* ---------- ajánlások: szűrés, lenyitás ---------- */
+const recs = [...document.querySelectorAll('.rec')], rows = [...document.querySelectorAll('.g-row[data-g]')];
+document.getElementById('filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  document.querySelectorAll('#filters button').forEach(x => x.classList.toggle('on', x === b));
+  const f = b.dataset.f;
+  recs.forEach(r => r.classList.toggle('hide', f !== 'all' && r.dataset.g !== f));
+  rows.forEach(r => r.classList.toggle('dim', f !== 'all' && r.dataset.g !== f));
+});
+recs.forEach(r => r.querySelector('.rec-h').addEventListener('click', () => {
+  const o = r.classList.toggle('open'); r.querySelector('.rec-h').setAttribute('aria-expanded', o); }));
+const ta = document.getElementById('toggleAll');
+ta.addEventListener('click', () => { const open = ta.textContent.startsWith('Mindet kinyit');
+  recs.forEach(r => { r.classList.toggle('open', open); r.querySelector('.rec-h').setAttribute('aria-expanded', open); });
+  ta.textContent = open ? 'Mindet becsuk' : 'Mindet kinyit'; });
+document.querySelectorAll('a.g-lbl').forEach(a => a.addEventListener('click', () => {
+  const r = document.querySelector(a.getAttribute('href')); if (r){ r.classList.add('open'); r.classList.remove('hide'); } }));
+
+/* ---------- idézetek ---------- */
+const car = document.getElementById('car'), qs = [...car.querySelectorAll('.q')], qd = [...car.querySelectorAll('.cdots button')];
+let qi = 0, qt;
+function showQ(i){ qi = (i + qs.length) % qs.length; qs.forEach((q, k) => q.classList.toggle('on', k === qi)); qd.forEach((d, k) => d.classList.toggle('on', k === qi)); }
+qd.forEach((d, k) => d.addEventListener('click', () => { showQ(k); clearInterval(qt); if (!RM) qt = setInterval(() => showQ(qi + 1), 8000); }));
+if (!RM) qt = setInterval(() => showQ(qi + 1), 8000);
+
+/* ---------- hivatkozás-buborék ---------- */
+const tip = document.getElementById('tip');
+document.querySelectorAll('.cite').forEach(c => {
+  c.addEventListener('mouseenter', () => { tip.textContent = REFS[c.dataset.ref]; tip.classList.add('on');
+    const r = c.getBoundingClientRect(); const tw = Math.min(380, innerWidth - 20);
+    tip.style.left = Math.max(10, Math.min(r.left, innerWidth - tw - 10)) + 'px';
+    tip.style.top = (r.bottom + 8 + 120 > innerHeight ? r.top - tip.offsetHeight - 8 : r.bottom + 8) + 'px'; });
+  c.addEventListener('mouseleave', () => tip.classList.remove('on'));
+  c.addEventListener('click', () => { tip.classList.remove('on'); const li = document.getElementById('ref-' + c.dataset.ref);
+    li.classList.add('flash'); setTimeout(() => li.classList.remove('flash'), 1800); });
+});
+
+/* ---------- felvétel: kattintásra töltődik be ---------- */
+document.getElementById('ytBtn').addEventListener('click', () => {
+  const card = document.getElementById('ytCard'), top = card.querySelector('.top');
+  card.classList.add('playing');
+  top.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/bnIealknfgs?autoplay=1" title="A témanap felvétele" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>';
+});
+})();
+</script>
+</body>
+</html>
